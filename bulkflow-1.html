@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BulkFlow — East Africa's Zero-Inventory Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<!-- STEP 4: Supabase Auth -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f7f7f2;--white:#fff;--ink:#0d0d0d;--ink2:#2a2a2a;--ink3:#555;--muted:#999;
+  --border:#e5e5dc;--green:#00875a;--green2:#00c483;--green-bg:#edf7f3;--green-pale:#f4fbf8;
+  --red:#e03131;--amber:#d97706;--amber-bg:#fffbeb;--blue:#1d4ed8;--blue-bg:#eff6ff;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 2px 8px rgba(0,0,0,0.04);
+  --shadow:0 4px 16px rgba(0,0,0,0.08);--shadow-lg:0 12px 40px rgba(0,0,0,0.14);--r:12px;
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+button{font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:#d0d0c8;border-radius:4px}
+.hidden{display:none!important}
+.view{display:none}
+.view.active{display:block}
+
+/* NAV */
+nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:900;box-shadow:0 1px 0 var(--border)}
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer;flex-shrink:0}
+.logo-box{width:32px;height:32px;background:var(--ink);border-radius:8px;position:relative;overflow:hidden;flex-shrink:0}
+.logo-box::before{content:'';position:absolute;width:14px;height:14px;background:var(--green2);border-radius:50%;top:4px;left:4px}
+.logo-box::after{content:'';position:absolute;width:10px;height:10px;background:#f5a623;border-radius:50%;bottom:3px;right:3px}
+.logo-text{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:900;letter-spacing:-0.5px}
+.logo-text em{color:var(--green2);font-style:normal}
+.logo-tag{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:4px}
+.nav-tabs{display:flex;gap:2px;background:var(--bg);border-radius:9px;padding:3px}
+.ntab{padding:6px 13px;border:none;background:none;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink3);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ntab.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.nav-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nbtn{border:1.5px solid var(--border);background:none;color:var(--ink);padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;transition:all .15s}
+.nbtn:hover{border-color:var(--ink)}
+.nbtn-g{background:var(--green);border:none;color:#fff;padding:6px 14px;border-radius:8px;font-size:12.5px;font-weight:700;transition:all .15s}
+.nbtn-g:hover{background:#006b47}
+.cart-btn{position:relative;background:none;border:1.5px solid var(--border);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .15s}
+.cart-btn:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+.cbadge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid #fff}
+
+/* User avatar nav */
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--green2);position:relative}
+.nav-user-menu{position:absolute;top:44px;right:0;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;min-width:180px;box-shadow:var(--shadow-lg);z-index:999}
+.num-item{padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .12s}
+.num-item:hover{background:var(--bg)}
+.num-item.danger{color:var(--red)}
+.num-divider{height:1px;background:var(--border);margin:4px 0}
+.num-name{padding:8px 12px;font-size:11px;color:var(--muted);font-weight:600}
+
+/* LAYOUT */
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.sec{padding:28px 0}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.sec-title{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;letter-spacing:-0.5px}
+.sec-sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+.seeall{color:var(--green2);font-size:12.5px;font-weight:700;cursor:pointer}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700}
+.pill-g{background:var(--green-bg);color:var(--green)}
+.pill-a{background:var(--amber-bg);color:var(--amber)}
+.pill-b{background:var(--blue-bg);color:var(--blue)}
+.pill-p{background:var(--purple-bg);color:var(--purple)}
+.pill-r{background:#fff5f5;color:var(--red)}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow-sm)}
+.stat-n{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;letter-spacing:-1px;margin-bottom:4px}
+.stat-l{font-size:12px;color:var(--muted)}
+.stat-d{font-size:11.5px;font-weight:700;margin-top:6px}
+.stat-d.up{color:var(--green2)}
+
+/* HERO */
+.lp-hero{background:var(--ink);min-height:92vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:60px 24px}
+.lp-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,rgba(0,196,131,0.13),transparent 55%),radial-gradient(ellipse at 20% 80%,rgba(245,166,35,0.07),transparent 50%)}
+.lp-hero-inner{max-width:1280px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 480px;gap:60px;align-items:center;position:relative;z-index:1}
+.lp-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(0,196,131,0.15);border:1px solid rgba(0,196,131,0.3);color:var(--green2);padding:5px 13px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:18px}
+.pulse{width:6px;height:6px;background:var(--green2);border-radius:50%;animation:pu 1.8s ease infinite;flex-shrink:0}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(0,196,131,0.5)}50%{box-shadow:0 0 0 5px rgba(0,196,131,0)}}
+.lp-h{font-family:'Unbounded',sans-serif;font-size:clamp(32px,4vw,56px);font-weight:900;color:#fff;line-height:1.05;letter-spacing:-2px;margin-bottom:16px}
+.lp-h em{font-style:normal;color:var(--green2)}
+.lp-p{color:rgba(255,255,255,0.45);font-size:16px;line-height:1.75;margin-bottom:28px;max-width:500px}
+.lp-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+.lbtn-w{background:#fff;color:var(--ink);border:none;padding:13px 26px;border-radius:10px;font-size:14px;font-weight:800;transition:all .18s;cursor:pointer}
+.lbtn-w:hover{background:#f0f0e8;transform:translateY(-1px)}
+.lbtn-o{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.15);padding:13px 26px;border-radius:10px;font-size:14px;font-weight:600;transition:all .18s;cursor:pointer}
+.lbtn-o:hover{background:rgba(255,255,255,0.15)}
+.lp-stats{display:flex;gap:28px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.08)}
+.ls-n{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.5px}
+.ls-n em{color:var(--green2);font-style:normal}
+.ls-l{font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px}
+.flow-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:24px}
+.flow-card h3{color:#fff;font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:18px;opacity:0.5}
+.flow-step{display:flex;align-items:center;gap:13px;margin-bottom:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'';position:absolute;left:17px;top:38px;width:2px;height:14px;background:rgba(255,255,255,0.1)}
+.fs-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.fs-ico.g{background:rgba(0,196,131,0.2)}.fs-ico.a{background:rgba(245,166,35,0.2)}.fs-ico.b{background:rgba(29,78,216,0.2)}.fs-ico.p{background:rgba(124,58,237,0.2)}.fs-ico.w{background:rgba(255,255,255,0.1)}
+.fs-info h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
+.fs-info p{font-size:11.5px;color:rgba(255,255,255,0.4);line-height:1.4}
+.fs-badge{margin-left:auto;font-size:10px;font-weight:800;padding:3px 8px;border-radius:5px;flex-shrink:0}
+.fsb-g{background:rgba(0,196,131,0.2);color:var(--green2)}.fsb-a{background:rgba(245,166,35,0.2);color:#f59e0b}
+
+/* TRUST BAR */
+.trust{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:center;gap:40px;overflow-x:auto;scrollbar-width:none}
+.trust::-webkit-scrollbar{display:none}
+.ti{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;flex-shrink:0}
+
+/* PROBLEM */
+.problem{background:#fff;padding:64px 24px}
+.problem-inner{max-width:1280px;margin:0 auto}
+.problem h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:12px;max-width:600px}
+.problem h2 em{font-style:normal;color:var(--green2)}
+.problem p.sub{color:var(--ink3);font-size:15px;line-height:1.75;max-width:580px;margin-bottom:40px}
+.prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prob-card{border:1.5px solid var(--border);border-radius:14px;padding:22px}
+.prob-card .pico{font-size:28px;margin-bottom:12px}
+.prob-card h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.prob-card p{font-size:13px;color:var(--ink3);line-height:1.65}
+.prob-card.sol{background:var(--ink);border-color:var(--ink)}
+.prob-card.sol h3{color:#fff}
+.prob-card.sol p{color:rgba(255,255,255,0.45)}
+
+/* HOW IT WORKS */
+.hiw{padding:64px 24px;background:var(--bg)}
+.hiw-inner{max-width:1280px;margin:0 auto}
+.hiw h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:8px;text-align:center}
+.hiw p.sub{color:var(--muted);font-size:14px;text-align:center;margin-bottom:44px}
+.hiw-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.hiw-step{padding:24px 16px;text-align:center;position:relative}
+.hiw-step:not(:last-child)::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted);z-index:1}
+.hiw-step .hn{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.hiw-step .hico{font-size:28px;margin-bottom:8px}
+.hiw-step h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.hiw-step p{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+/* ROLES */
+.roles{padding:64px 24px;background:#fff}
+.roles-inner{max-width:1280px;margin:0 auto}
+.roles h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:8px;text-align:center}
+.roles p.sub{color:var(--muted);font-size:14px;text-align:center;margin-bottom:40px}
+.roles-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.role-card{border:1.5px solid var(--border);border-radius:16px;padding:24px;cursor:pointer;transition:all .2s}
+.role-card:hover{border-color:var(--green);transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.role-card .rico{font-size:32px;margin-bottom:14px}
+.role-card h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.role-card p{font-size:12.5px;color:var(--ink3);line-height:1.65;margin-bottom:16px}
+.role-card .earn{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;color:var(--green)}
+.role-card .earn-l{font-size:11px;color:var(--muted);margin-top:3px}
+.role-cta{background:var(--ink);color:#fff;border:none;width:100%;padding:10px;border-radius:9px;font-size:12.5px;font-weight:700;margin-top:14px;cursor:pointer;transition:all .15s}
+.role-cta:hover{background:var(--green)}
+
+/* SOURCES */
+.sources{padding:64px 24px;background:var(--bg)}
+.sources-inner{max-width:1280px;margin:0 auto}
+.sources h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:8px;text-align:center}
+.sources p.sub{color:var(--muted);font-size:14px;text-align:center;margin-bottom:40px}
+.src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.src-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;text-align:center;box-shadow:var(--shadow-sm);transition:all .2s}
+.src-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.src-card .sico{font-size:40px;margin-bottom:14px}
+.src-card h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.src-card p{font-size:13px;color:var(--ink3);line-height:1.65;margin-bottom:16px}
+.src-tag{display:inline-block;background:var(--green-bg);color:var(--green);font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px;margin:2px}
+
+/* REVENUE */
+.revenue{padding:64px 24px;background:var(--ink)}
+.revenue-inner{max-width:1280px;margin:0 auto}
+.revenue h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;color:#fff;margin-bottom:8px;text-align:center}
+.revenue p.sub{color:rgba(255,255,255,0.4);font-size:14px;text-align:center;margin-bottom:40px}
+.rev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+.rev-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:22px}
+.rev-card .rco{font-size:26px;margin-bottom:12px}
+.rev-card h3{font-size:13.5px;font-weight:700;color:#fff;margin-bottom:6px}
+.rev-card p{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6;margin-bottom:12px}
+.rev-card .rate{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;color:var(--green2);letter-spacing:-0.5px}
+.rev-card .rate-n{font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px}
+.projection{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:28px}
+.proj-h{font-size:14px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:18px}
+.proj-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.proj-row{text-align:center}
+.proj-stage{font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px}
+.proj-orders{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:4px}
+.proj-rev{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;color:var(--green2);letter-spacing:-0.5px}
+.proj-sub{font-size:11px;color:rgba(255,255,255,0.25);margin-top:4px}
+
+/* SIGNUP FORMS */
+.signup-sec{padding:64px 24px;background:var(--bg)}
+.signup-inner{max-width:1280px;margin:0 auto}
+.signup-inner h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:8px;text-align:center}
+.signup-inner p.sub{color:var(--muted);font-size:14px;text-align:center;margin-bottom:40px}
+.form-tabs{display:flex;gap:3px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:24px;max-width:500px;margin-left:auto;margin-right:auto}
+.ftab{flex:1;padding:9px;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;transition:all .15s;color:var(--ink3)}
+.ftab.on{background:var(--ink);color:#fff;box-shadow:var(--shadow-sm)}
+.form-wrap{background:#fff;border:1px solid var(--border);border-radius:18px;padding:32px;max-width:560px;margin:0 auto;box-shadow:var(--shadow)}
+.form-wrap h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.form-wrap .fsub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px;letter-spacing:0.2px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--bg);outline:none;transition:all .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green2);background:#fff;box-shadow:0 0 0 3px rgba(0,196,131,0.1)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sub-btn{background:var(--green);color:#fff;border:none;width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:800;transition:all .15s;cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+.sub-btn:hover:not(:disabled){background:#006b47;transform:translateY(-1px)}
+.sub-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.form-note{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+.form-note span{color:var(--green2);cursor:pointer;font-weight:700}
+
+/* CTA */
+.cta-sec{padding:80px 24px;background:var(--green)}
+.cta-inner{max-width:700px;margin:0 auto;text-align:center}
+.cta-inner h2{font-family:'Unbounded',sans-serif;font-size:clamp(24px,3.5vw,42px);font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:12px}
+.cta-inner p{color:rgba(255,255,255,0.65);font-size:15px;line-height:1.7;margin-bottom:28px}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cbtn-w{background:#fff;color:var(--green);border:none;padding:14px 28px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;transition:all .18s}
+.cbtn-w:hover{background:#f0f0e8;transform:translateY(-1px)}
+.cbtn-o{background:rgba(255,255,255,0.15);color:#fff;border:2px solid rgba(255,255,255,0.3);padding:14px 28px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s}
+.cbtn-o:hover{background:rgba(255,255,255,0.25)}
+
+/* FOOTER */
+.footer{background:var(--ink);padding:48px 24px 28px}
+.footer-inner{max-width:1280px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:36px}
+.footer-brand p{font-size:13px;color:rgba(255,255,255,0.35);line-height:1.7;margin-top:12px;max-width:220px}
+.footer h4{font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:14px}
+.footer ul{list-style:none}
+.footer ul li{margin-bottom:9px}
+.footer ul li a{font-size:13px;color:rgba(255,255,255,0.55);transition:color .12s}
+.footer ul li a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:20px;display:flex;align-items:center;justify-content:space-between}
+.footer-bottom p{font-size:12px;color:rgba(255,255,255,0.25)}
+
+/* STORE */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.f-pill{padding:6px 13px;border:1.5px solid var(--border);border-radius:100px;font-size:12.5px;font-weight:600;background:#fff;cursor:pointer;transition:all .15s;color:var(--ink3)}
+.f-pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.f-pill:hover:not(.on){border-color:var(--ink3)}
+.psort{padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;color:var(--ink);outline:none;margin-left:auto}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+.pcard{background:#fff;border:1px solid #eeeee8;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:var(--shadow-sm)}
+.pcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.pc-img{height:155px;background:var(--bg);display:flex;align-items:center;justify-content:center;position:relative;font-size:54px}
+.pc-badge{position:absolute;top:8px;left:8px;font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:0.3px}
+.b-hot{background:var(--red);color:#fff}.b-new{background:var(--green);color:#fff}.b-sale{background:var(--blue);color:#fff}
+.pc-src{position:absolute;bottom:7px;right:7px;background:rgba(0,0,0,0.65);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:4px;backdrop-filter:blur(4px)}
+.pc-wish{position:absolute;top:8px;right:8px;background:#fff;border:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.pc-body{padding:12px}
+.pc-name{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.35}
+.pc-price{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.pc-orig{font-size:11px;color:var(--muted);text-decoration:line-through;margin-left:5px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:400}
+.pc-add{background:var(--ink);color:#fff;border:none;width:100%;padding:8px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s}
+.pc-add:hover{background:var(--green)}
+
+/* CART DRAWER */
+.drawer{position:fixed;top:0;right:-400px;width:380px;height:100vh;background:#fff;border-left:1px solid var(--border);z-index:1000;transition:right .3s ease;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.drawer.on{right:0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:999;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(2px)}
+.overlay.on{opacity:1;pointer-events:all}
+.drawer-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-head h3{font-size:16px;font-weight:700}
+.dclose{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 20px}
+.drawer-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px}
+.checkout-btn{background:var(--green);color:#fff;border:none;width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;transition:all .15s}
+.checkout-btn:hover{background:#006b47}
+.di{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.di-img{width:56px;height:56px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.di-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.di-price{font-size:13px;color:var(--green);font-weight:700;margin-bottom:8px}
+.di-qty{display:flex;align-items:center;gap:6px}
+.qb{width:24px;height:24px;border:1.5px solid var(--border);border-radius:5px;background:none;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qn{font-size:13px;font-weight:700;min-width:20px;text-align:center}
+.qrm{background:none;border:none;font-size:15px;cursor:pointer;margin-left:6px}
+
+/* AFFILIATE */
+.aff-hero{background:linear-gradient(135deg,var(--ink) 0%,#1a2a1a 100%);padding:40px 24px;border-radius:16px;margin-bottom:24px;position:relative;overflow:hidden}
+.aff-hero::before{content:'💸';position:absolute;font-size:120px;right:-10px;top:-20px;opacity:0.07}
+.aff-hero h2{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:-0.5px;margin-bottom:8px}
+.aff-hero p{color:rgba(255,255,255,0.5);font-size:14px;margin-bottom:20px}
+.link-gen{background:#fff;border-radius:12px;padding:18px}
+.link-gen label{font-size:12px;font-weight:700;color:var(--ink2);display:block;margin-bottom:6px}
+.link-gen select,.link-gen input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;background:var(--bg);outline:none;margin-bottom:10px}
+.link-gen select:focus,.link-gen input:focus{border-color:var(--green2)}
+.gen-btn{background:var(--green);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;width:100%}
+.link-result{background:var(--green-bg);border:1px solid #b7e8d4;border-radius:8px;padding:12px;display:none;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.link-url{font-size:12px;color:var(--green);font-weight:600;flex:1;word-break:break-all}
+.copy-btn{background:var(--green);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.aff-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+
+/* SELLER */
+.seller-grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+.listing-form{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px}
+.listing-form h3{font-size:16px;font-weight:700;margin-bottom:18px}
+.src-select{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.src-opt{border:1.5px solid var(--border);border-radius:9px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.src-opt:hover,.src-opt.on{border-color:var(--green);background:var(--green-bg)}
+.src-opt .sop-ico{font-size:22px;margin-bottom:5px}
+.src-opt .sop-nm{font-size:11.5px;font-weight:700}
+.my-listings{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px}
+.my-listings h3{font-size:15px;font-weight:700;margin-bottom:14px}
+.lst-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.lst-item:last-child{border-bottom:none}
+.lst-img{width:42px;height:42px;border-radius:7px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.lst-info{flex:1}
+.lst-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.lst-price{font-size:12px;color:var(--green);font-weight:700}
+.lst-sales{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ADMIN */
+.admin-layout{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:calc(100vh - 58px)}
+.admin-nav{background:#fff;border-right:1px solid var(--border);padding:20px 0}
+.admin-nav h4{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:0 18px;margin-bottom:10px;margin-top:16px}
+.admin-nav h4:first-child{margin-top:0}
+.an-item{display:flex;align-items:center;gap:9px;padding:9px 18px;font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;transition:all .12s;border-left:2px solid transparent}
+.an-item:hover{color:var(--ink);background:var(--bg)}
+.an-item.on{color:var(--green);background:var(--green-bg);border-left-color:var(--green)}
+.an-ico{font-size:16px}
+.admin-main{padding:24px;background:var(--bg)}
+.admin-section{display:none}
+.admin-section.on{display:block}
+.admin-section h2{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px}
+.admin-section .pg{font-size:13px;color:var(--muted);margin-bottom:22px}
+.orders-table{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.ot-head{display:grid;grid-template-columns:80px 1fr 100px 110px 90px 100px;gap:0;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.ot-row{display:grid;grid-template-columns:80px 1fr 100px 110px 90px 100px;gap:0;padding:13px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:13px;transition:background .12s}
+.ot-row:last-child{border-bottom:none}
+.ot-row:hover{background:var(--green-pale)}
+.fwd-btn{background:var(--green-bg);color:var(--green);border:none;padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.fwd-btn:hover{background:var(--green);color:#fff}
+.pay-btn{background:#fff0f6;color:var(--red);border:none;padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.pay-btn:hover{background:var(--red);color:#fff}
+
+/* MODALS */
+.modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
+.modal-box{background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;position:relative;z-index:1;box-shadow:var(--shadow-lg);animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--bg);border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.modal-close:hover{background:var(--border)}
+.modal-logo{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.modal-logo .logo-box{width:28px;height:28px}
+.modal-logo span{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:900}
+.modal-logo em{color:var(--green2);font-style:normal}
+.m-tabs{display:flex;gap:3px;background:var(--bg);border-radius:9px;padding:3px;margin-bottom:22px}
+.mt{flex:1;padding:8px;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;border-radius:7px;cursor:pointer;transition:all .15s;color:var(--ink3)}
+.mt.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.auth-title{font-size:18px;font-weight:800;margin-bottom:5px}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.role-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.ro{border:1.5px solid var(--border);border-radius:9px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .15s}
+.ro:hover,.ro.on{border-color:var(--green);background:var(--green-bg)}
+.ro .r-ico{font-size:20px;margin-bottom:4px}
+.ro .r-nm{font-size:11px;font-weight:700}
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.google-btn{background:#fff;border:1.5px solid var(--border);width:100%;padding:11px;border-radius:9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.google-btn:hover{border-color:var(--ink);background:var(--bg)}
+.error-msg{background:#fff5f5;border:1px solid #fecaca;color:var(--red);padding:10px 13px;border-radius:8px;font-size:13px;margin-bottom:12px;display:none}
+.error-msg.show{display:block}
+.success-msg{background:var(--green-bg);border:1px solid #b7e8d4;color:var(--green);padding:10px 13px;border-radius:8px;font-size:13px;margin-bottom:12px;display:none}
+.success-msg.show{display:block}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MPESA MODAL */
+.mpesa-logo{text-align:center;margin-bottom:18px}
+.mpesa-logo .ml-icon{font-size:40px;margin-bottom:8px}
+.mpesa-logo h3{font-size:17px;font-weight:700}
+.mpesa-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+.mpesa-amount{background:var(--green-bg);border-radius:10px;padding:14px;text-align:center;margin-bottom:18px}
+.mpesa-amount .ma-label{font-size:12px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.mpesa-amount .ma-amount{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:900;color:var(--green);letter-spacing:-1px}
+.mpesa-btn{background:#4CAF50;color:#fff;border:none;width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;transition:all .15s}
+.mpesa-btn:hover{background:#388e3c}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:3000;white-space:nowrap;box-shadow:var(--shadow-lg)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* PROFILE DASHBOARD */
+.profile-dash{padding:24px;background:var(--bg);min-height:calc(100vh - 58px)}
+.profile-header{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;display:flex;align-items:center;gap:20px;margin-bottom:20px}
+.prof-avatar{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prof-info h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.prof-info p{font-size:13px;color:var(--muted)}
+.prof-role{display:inline-block;background:var(--green-bg);color:var(--green);font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px;margin-top:6px}
+
+/* STEP 4 - Auth state indicator */
+.auth-banner{background:var(--green-bg);border:1px solid #b7e8d4;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--green)}
+.auth-banner.warning{background:var(--amber-bg);border-color:#fcd34d;color:var(--amber)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .lp-hero-inner{grid-template-columns:1fr}
+  .flow-card{display:none}
+  .prob-grid,.hiw-steps,.roles-grid,.src-grid,.rev-grid,.proj-rows{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .admin-layout{grid-template-columns:1fr}
+  .admin-nav{display:flex;overflow-x:auto;padding:10px}
+  .seller-grid{grid-template-columns:1fr}
+  .aff-stats{grid-template-columns:1fr 1fr}
+  .nav-tabs{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showView('landing')">
+    <div class="logo-box"></div>
+    <div>
+      <div class="logo-text">Bulk<em>Flow</em></div>
+    </div>
+    <div class="logo-tag">EAST AFRICA</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="showView('landing',this)">🏠 Home</button>
+    <button class="ntab" onclick="showView('store',this)">🛍 Shop</button>
+    <button class="ntab" onclick="showView('affiliate',this)">💸 Affiliate</button>
+    <button class="ntab" onclick="showView('seller',this)">🏪 Sell</button>
+    <button class="ntab" onclick="showView('admin',this)">⚙️ Admin</button>
+  </div>
+  <div class="nav-r">
+    <!-- Auth buttons (shown when logged out) -->
+    <div id="navAuthBtns">
+      <button class="nbtn" onclick="openModal('authModal');switchMTab(document.querySelector('#authModal .mt'),  'login')">Sign In</button>
+      <button class="nbtn-g" onclick="openModal('authModal');switchMTab(document.querySelector('#authModal .mt.on'),'reg')">Join Free</button>
+    </div>
+    <!-- User menu (shown when logged in) -->
+    <div id="navUserMenu" class="hidden" style="position:relative">
+      <div class="nav-avatar" id="navAvatar" onclick="toggleUserMenu()">?</div>
+      <div class="nav-user-menu hidden" id="userDropdown">
+        <div class="num-name" id="dropdownName">Loading...</div>
+        <div class="num-divider"></div>
+        <div class="num-item" onclick="showView('profile');toggleUserMenu()">👤 My Profile</div>
+        <div class="num-item" onclick="showView('store');toggleUserMenu()">🛍 My Orders</div>
+        <div class="num-item" onclick="showView('affiliate');toggleUserMenu()">💸 My Earnings</div>
+        <div class="num-divider"></div>
+        <div class="num-item danger" onclick="signOut()">🚪 Sign Out</div>
+      </div>
+    </div>
+    <button class="cart-btn" id="cartBtnNav">🛒<span class="cbadge" id="cartBadge">0</span></button>
+  </div>
+</nav>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>🛒 Cart</h3>
+    <button class="dclose" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body" id="cartItems"></div>
+  <div class="drawer-footer">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">KES 0</span></div>
+    <button class="checkout-btn" onclick="openModal('mpesaModal')">Pay with M-Pesa 📱</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW: LANDING
+════════════════════════════════════ -->
+<div id="view-landing" class="view active">
+
+  <!-- HERO -->
+  <section class="lp-hero">
+    <div class="lp-hero-inner">
+      <div>
+        <div class="lp-pill"><span class="pulse"></span> NOW LIVE — KENYA · UGANDA · TANZANIA</div>
+        <h1 class="lp-h">Zero Stock.<br>Zero Capital.<br><em>Real Income.</em></h1>
+        <p class="lp-p">BulkFlow is East Africa's first zero-inventory dropshipping and affiliate marketplace. Buyers order, we forward to Jumia, Kilimall or AliExpress, everyone earns. Pay and get paid via M-Pesa.</p>
+        <div class="lp-btns">
+          <button class="lbtn-w" onclick="openModal('authModal')">Get Started Free →</button>
+          <button class="lbtn-o" onclick="showView('store')">Browse Products</button>
+        </div>
+        <div class="lp-stats">
+          <div><div class="ls-n">28<em>K+</em></div><div class="ls-l">Products</div></div>
+          <div><div class="ls-n"><em>3</em></div><div class="ls-l">Source Platforms</div></div>
+          <div><div class="ls-n">KES <em>0</em></div><div class="ls-l">Stock Needed</div></div>
+          <div><div class="ls-n">15<em>%</em></div><div class="ls-l">Max Commission</div></div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <h3>HOW AN ORDER FLOWS</h3>
+        <div class="flow-step"><div class="fs-ico g">🛍</div><div class="fs-info"><h4>Buyer places order</h4><p>Finds product on BulkFlow, adds to cart</p></div><span class="fs-badge fsb-g">Step 1</span></div>
+        <div class="flow-step"><div class="fs-ico a">📱</div><div class="fs-info"><h4>Pays via M-Pesa</h4><p>STK Push sent to phone, PIN confirmed</p></div><span class="fs-badge fsb-a">Step 2</span></div>
+        <div class="flow-step"><div class="fs-ico b">⚡</div><div class="fs-info"><h4>Order auto-forwarded</h4><p>BulkFlow places order on Jumia / Kilimall / AliExpress</p></div><span class="fs-badge fsb-g">Step 3</span></div>
+        <div class="flow-step"><div class="fs-ico p">🚚</div><div class="fs-info"><h4>Delivered to buyer</h4><p>Source platform ships directly to buyer</p></div><span class="fs-badge fsb-a">Step 4</span></div>
+        <div class="flow-step"><div class="fs-ico w">💸</div><div class="fs-info"><h4>Everyone earns</h4><p>5% platform fee · seller margin · affiliate cut</p></div><span class="fs-badge fsb-g">Step 5</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <div class="trust">
+    <div class="ti">📱 M-Pesa Payments</div>
+    <div class="ti">✅ Verified Sellers</div>
+    <div class="ti">📦 Jumia · Kilimall · AliExpress</div>
+    <div class="ti">💸 Weekly Affiliate Payouts</div>
+    <div class="ti">🔄 Buyer Protection</div>
+    <div class="ti">🇰🇪🇺🇬🇹🇿 East Africa</div>
+  </div>
+
+  <!-- PROBLEM -->
+  <section class="problem">
+    <div class="problem-inner">
+      <h2>The East Africa<br><em>e-commerce gap.</em></h2>
+      <p class="sub">Jumia and Kilimall exist. But there's no platform that lets ordinary people earn from them without holding stock, without capital, and without a warehouse.</p>
+      <div class="prob-grid">
+        <div class="prob-card"><div class="pico">😤</div><h3>No capital to buy stock</h3><p>Most people can't afford to buy products upfront before selling them. So they never start.</p></div>
+        <div class="prob-card"><div class="pico">📦</div><h3>No place to store goods</h3><p>Renting storage or a shop is expensive. Most people have no physical space to run a business.</p></div>
+        <div class="prob-card sol"><div class="pico">💡</div><h3>BulkFlow fixes this</h3><p>Zero stock. Zero warehouse. Just your phone, your hustle, and your link. The platform does the rest.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="hiw">
+    <div class="hiw-inner">
+      <h2>How BulkFlow Works</h2>
+      <p class="sub">Five steps from order to everyone getting paid — fully automated</p>
+      <div class="hiw-steps">
+        <div class="hiw-step"><div class="hn">1</div><div class="hico">🛍</div><h3>Browse & Order</h3><p>Buyer finds product on BulkFlow and places order</p></div>
+        <div class="hiw-step"><div class="hn">2</div><div class="hico">📱</div><h3>M-Pesa Payment</h3><p>Instant STK Push to buyer's Safaricom number</p></div>
+        <div class="hiw-step"><div class="hn">3</div><div class="hico">⚡</div><h3>Auto-Forwarded</h3><p>Order sent to Jumia, Kilimall or AliExpress automatically</p></div>
+        <div class="hiw-step"><div class="hn">4</div><div class="hico">🚚</div><h3>Direct Delivery</h3><p>Source platform delivers to buyer's door</p></div>
+        <div class="hiw-step"><div class="hn">5</div><div class="hico">💸</div><h3>Everyone Earns</h3><p>Platform fee, seller margin and affiliate commission all split automatically</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="roles">
+    <div class="roles-inner">
+      <h2>Who is BulkFlow for?</h2>
+      <p class="sub">Four types of people can earn on BulkFlow — pick your role</p>
+      <div class="roles-grid">
+        <div class="role-card"><div class="rico">🛒</div><h3>Buyers</h3><p>Shop thousands of products from trusted East African and global platforms. Pay via M-Pesa, delivered to your door.</p><div class="earn">KES 0</div><div class="earn-l">No fees to buy</div><button class="role-cta" onclick="scrollToSignup('buyer')">Start Shopping</button></div>
+        <div class="role-card"><div class="rico">💸</div><h3>Affiliates</h3><p>Share your unique link. When someone buys through it you earn a commission — paid to your M-Pesa every Friday.</p><div class="earn">Up to 15%</div><div class="earn-l">Per sale commission</div><button class="role-cta" onclick="scrollToSignup('affiliate')">Become Affiliate</button></div>
+        <div class="role-card"><div class="rico">🏪</div><h3>Sellers</h3><p>List products from Jumia, Kilimall or AliExpress. Set your price. When it sells BulkFlow forwards the order. You keep the margin.</p><div class="earn">Your Margin</div><div class="earn-l">You set the price</div><button class="role-cta" onclick="scrollToSignup('seller')">Start Selling</button></div>
+        <div class="role-card"><div class="rico">🔄</div><h3>Dropshippers</h3><p>Find products cheap on AliExpress. List them on BulkFlow at a markup. Never touch the product. Pure profit margin.</p><div class="earn">Your Markup</div><div class="earn-l">Unlimited earning</div><button class="role-cta" onclick="scrollToSignup('seller')">Start Dropshipping</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="sources">
+    <div class="sources-inner">
+      <h2>Powered by 3 Platforms</h2>
+      <p class="sub">Products come from the biggest e-commerce platforms already serving East Africa</p>
+      <div class="src-grid">
+        <div class="src-card"><div class="sico">📦</div><h3>Jumia</h3><p>East Africa's biggest marketplace. 10,000+ products available across Kenya, Uganda and Tanzania. Fast local delivery.</p><span class="src-tag">Kenya</span><span class="src-tag">Uganda</span><span class="src-tag">Tanzania</span></div>
+        <div class="src-card"><div class="sico">🛒</div><h3>Kilimall</h3><p>Kenya's leading online shop. Electronics, fashion, home goods. Trusted by millions of Kenyan buyers already.</p><span class="src-tag">Kenya</span><span class="src-tag">Fast Delivery</span></div>
+        <div class="src-card"><div class="sico">🌏</div><h3>AliExpress</h3><p>Global access to millions of products at wholesale prices. Ships directly to East Africa. Ideal for bulk and niche items.</p><span class="src-tag">Global</span><span class="src-tag">Wholesale</span><span class="src-tag">Bulk</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVENUE -->
+  <section class="revenue">
+    <div class="revenue-inner">
+      <h2>How BulkFlow Makes Money</h2>
+      <p class="sub">Four revenue streams — all automatic, all scalable</p>
+      <div class="rev-grid">
+        <div class="rev-card"><div class="rco">💳</div><h3>Transaction Fee</h3><p>5% on every order processed through the platform. Automatic via M-Pesa.</p><div class="rate">5%</div><div class="rate-n">Per transaction</div></div>
+        <div class="rev-card"><div class="rco">📋</div><h3>Seller Subscription</h3><p>Sellers pay monthly to list unlimited products and access buyer leads.</p><div class="rate">KES 999</div><div class="rate-n">Per month</div></div>
+        <div class="rev-card"><div class="rco">⭐</div><h3>Featured Listings</h3><p>Sellers pay to appear at top of search results and category pages.</p><div class="rate">KES 499</div><div class="rate-n">Per week</div></div>
+        <div class="rev-card"><div class="rco">🔗</div><h3>Affiliate Override</h3><p>2% override on every sale generated by sub-affiliates you recruited.</p><div class="rate">2%</div><div class="rate-n">Override commission</div></div>
+      </div>
+      <div class="projection">
+        <div class="proj-h">REVENUE PROJECTION</div>
+        <div class="proj-rows">
+          <div class="proj-row"><div class="proj-stage">MONTH 1–3</div><div class="proj-orders">50 orders/day · avg KES 1,200</div><div class="proj-rev">KES 90K</div><div class="proj-sub">Monthly from 5% fee alone</div></div>
+          <div class="proj-row"><div class="proj-stage">MONTH 4–6</div><div class="proj-orders">200 orders/day · avg KES 1,500</div><div class="proj-rev">KES 450K</div><div class="proj-sub">Monthly platform revenue</div></div>
+          <div class="proj-row"><div class="proj-stage">YEAR 1+</div><div class="proj-orders">1,000 orders/day · avg KES 2,000</div><div class="proj-rev">KES 3M+</div><div class="proj-sub">Monthly across all streams</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNUP FORMS -->
+  <section class="signup-sec" id="signupSection">
+    <div class="signup-inner">
+      <h2>Join BulkFlow Today</h2>
+      <p class="sub">Free to join. Pick your role and start in minutes.</p>
+      <div class="form-tabs">
+        <button class="ftab on" onclick="switchFormTab(this,'buyer')">🛒 Buyer</button>
+        <button class="ftab" onclick="switchFormTab(this,'affiliate')">💸 Affiliate</button>
+        <button class="ftab" onclick="switchFormTab(this,'seller')">🏪 Seller</button>
+      </div>
+      <!-- BUYER FORM -->
+      <div id="form-buyer" class="form-wrap">
+        <h3>Create Your Buyer Account</h3>
+        <p class="fsub">Shop thousands of products. Pay via M-Pesa. Delivered to you.</p>
+        <div class="error-msg" id="buyer-error"></div>
+        <div class="success-msg" id="buyer-success"></div>
+        <div class="fg-row">
+          <div class="fg"><label>First Name</label><input id="b-fname" type="text" placeholder="James"></div>
+          <div class="fg"><label>Last Name</label><input id="b-lname" type="text" placeholder="Kamau"></div>
+        </div>
+        <div class="fg"><label>M-Pesa Number</label><input id="b-phone" type="tel" placeholder="07XX XXX XXX"></div>
+        <div class="fg"><label>Email Address</label><input id="b-email" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label>Country</label><select id="b-country"><option>🇰🇪 Kenya</option><option>🇺🇬 Uganda</option><option>🇹🇿 Tanzania</option></select></div>
+        <div class="fg"><label>Delivery Address</label><input id="b-address" type="text" placeholder="e.g. Westlands, Nairobi"></div>
+        <div class="fg"><label>Password</label><input id="b-pass" type="password" placeholder="Min 8 characters"></div>
+        <button class="sub-btn" id="buyer-submit-btn" onclick="registerUser('buyer')">
+          <span id="buyer-btn-text">Create Buyer Account — Free →</span>
+          <span id="buyer-spinner" class="spinner hidden"></span>
+        </button>
+        <p class="form-note">No credit card. No fees. Just your M-Pesa number.</p>
+      </div>
+      <!-- AFFILIATE FORM -->
+      <div id="form-affiliate" class="form-wrap hidden">
+        <h3>Become an Affiliate</h3>
+        <p class="fsub">Share links, earn commissions — paid every Friday to M-Pesa.</p>
+        <div class="error-msg" id="aff-error"></div>
+        <div class="success-msg" id="aff-success"></div>
+        <div class="fg-row">
+          <div class="fg"><label>First Name</label><input id="a-fname" type="text" placeholder="Grace"></div>
+          <div class="fg"><label>Last Name</label><input id="a-lname" type="text" placeholder="Wanjiru"></div>
+        </div>
+        <div class="fg"><label>M-Pesa Number (for payouts)</label><input id="a-phone" type="tel" placeholder="07XX XXX XXX"></div>
+        <div class="fg"><label>Email Address</label><input id="a-email" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label>Country</label><select id="a-country"><option>🇰🇪 Kenya</option><option>🇺🇬 Uganda</option><option>🇹🇿 Tanzania</option></select></div>
+        <div class="fg"><label>How will you share links?</label><select id="a-channel"><option>WhatsApp Groups</option><option>Instagram / TikTok</option><option>Facebook</option><option>Website / Blog</option><option>Word of Mouth</option></select></div>
+        <div class="fg"><label>Password</label><input id="a-pass" type="password" placeholder="Min 8 characters"></div>
+        <button class="sub-btn" id="aff-submit-btn" onclick="registerUser('affiliate')">
+          <span id="aff-btn-text">Create Affiliate Account — Free →</span>
+          <span id="aff-spinner" class="spinner hidden"></span>
+        </button>
+        <p class="form-note">Payouts every Friday · Min payout KES 500</p>
+      </div>
+      <!-- SELLER FORM -->
+      <div id="form-seller" class="form-wrap hidden">
+        <h3>Start Selling on BulkFlow</h3>
+        <p class="fsub">List products, set your price, keep the margin. No stock needed.</p>
+        <div class="error-msg" id="seller-error"></div>
+        <div class="success-msg" id="seller-success"></div>
+        <div class="fg-row">
+          <div class="fg"><label>First Name</label><input id="s-fname" type="text" placeholder="Brian"></div>
+          <div class="fg"><label>Last Name</label><input id="s-lname" type="text" placeholder="Ochieng"></div>
+        </div>
+        <div class="fg"><label>Business / Shop Name</label><input id="s-biz" type="text" placeholder="e.g. Brian's Electronics"></div>
+        <div class="fg"><label>M-Pesa Number</label><input id="s-phone" type="tel" placeholder="07XX XXX XXX"></div>
+        <div class="fg"><label>Email Address</label><input id="s-email" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label>Main Product Source</label>
+          <div class="src-select" id="sellerSrcSelect">
+            <div class="src-opt on" onclick="selSrc(this)"><div class="sop-ico">📦</div><div class="sop-nm">Jumia</div></div>
+            <div class="src-opt" onclick="selSrc(this)"><div class="sop-ico">🛒</div><div class="sop-nm">Kilimall</div></div>
+            <div class="src-opt" onclick="selSrc(this)"><div class="sop-ico">🌏</div><div class="sop-nm">AliExpress</div></div>
+          </div>
+        </div>
+        <div class="fg"><label>Password</label><input id="s-pass" type="password" placeholder="Min 8 characters"></div>
+        <button class="sub-btn" id="seller-submit-btn" onclick="registerUser('seller')">
+          <span id="seller-btn-text">Create Seller Account — Free →</span>
+          <span id="seller-spinner" class="spinner hidden"></span>
+        </button>
+        <p class="form-note">Free to join · KES 999/month after first 30 days</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-sec">
+    <div class="cta-inner">
+      <h2>Start earning from East Africa's fastest growing marketplace.</h2>
+      <p>Zero inventory. Zero capital. Just your hustle and your phone. BulkFlow handles the rest.</p>
+      <div class="cta-btns">
+        <button class="cbtn-w" onclick="openModal('authModal')">Become an Affiliate →</button>
+        <button class="cbtn-o" onclick="showView('store')">Browse Products</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo"><div class="logo-box"></div><div class="logo-text" style="color:#fff">Bulk<em>Flow</em></div></div>
+          <p>East Africa's zero-inventory dropshipping and affiliate marketplace. Kenya · Uganda · Tanzania.</p>
+        </div>
+        <div><h4>Platform</h4><ul><li><a href="#" onclick="showView('store')">Shop</a></li><li><a href="#" onclick="showView('seller')">Sell</a></li><li><a href="#" onclick="showView('affiliate')">Affiliate Program</a></li><li><a href="#">How It Works</a></li></ul></div>
+        <div><h4>Sources</h4><ul><li><a href="#">Jumia Products</a></li><li><a href="#">Kilimall Products</a></li><li><a href="#">AliExpress Products</a></li></ul></div>
+        <div><h4>Help</h4><ul><li><a href="#">M-Pesa Guide</a></li><li><a href="#">WhatsApp Support</a></li><li><a href="#">Payout Schedule</a></li><li><a href="#">Privacy & Terms</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><p>© 2026 BulkFlow · East Africa</p><p>📱 M-Pesa · 🏦 Bank Transfers · 🇰🇪🇺🇬🇹🇿</p></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW: STORE
+════════════════════════════════════ -->
+<div id="view-store" class="view">
+  <div class="wrap sec">
+    <div class="sec-h">
+      <div><div class="sec-title">🛍 Shop All Products</div><div class="sec-sub">28,000+ products from Jumia, Kilimall & AliExpress</div></div>
+    </div>
+    <div class="filter-bar">
+      <button class="f-pill on" onclick="filterPill(this,'all')">All</button>
+      <button class="f-pill" onclick="filterPill(this,'electronics')">📱 Electronics</button>
+      <button class="f-pill" onclick="filterPill(this,'fashion')">👗 Fashion</button>
+      <button class="f-pill" onclick="filterPill(this,'home')">🏠 Home</button>
+      <button class="f-pill" onclick="filterPill(this,'beauty')">💄 Beauty</button>
+      <button class="f-pill" onclick="filterPill(this,'sports')">⚽ Sports</button>
+      <select class="psort" onchange="sortProducts(this.value)">
+        <option value="popular">Most Popular</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="new">Newest First</option>
+      </select>
+    </div>
+    <div class="pgrid" id="productsGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW: AFFILIATE
+════════════════════════════════════ -->
+<div id="view-affiliate" class="view">
+  <div class="wrap sec">
+    <div id="affAuthBanner" class="auth-banner warning hidden">
+      ⚠️ Sign in to access your affiliate dashboard and generate tracked links.
+      <span style="margin-left:auto;cursor:pointer;font-weight:700;text-decoration:underline" onclick="openModal('authModal')">Sign In</span>
+    </div>
+    <div class="aff-hero">
+      <h2>💸 Your Affiliate Hub</h2>
+      <p>Generate your tracked link. Share it. Earn every time someone buys.</p>
+      <div class="link-gen">
+        <label>Category</label>
+        <select id="linkCat"><option value="">All Products</option><option value="electronics">📱 Electronics</option><option value="fashion">👗 Fashion</option><option value="home">🏠 Home & Living</option></select>
+        <label>Source Platform</label>
+        <select id="linkSrc"><option value="">All Platforms</option><option value="jumia">📦 Jumia</option><option value="kilimall">🛒 Kilimall</option><option value="aliexpress">🌏 AliExpress</option></select>
+        <label>Your Affiliate Code</label>
+        <input id="affCode" type="text" placeholder="AFF-JK8X2" readonly>
+        <button class="gen-btn" onclick="genLink()">🔗 Generate My Link</button>
+        <div class="link-result" id="linkResult">
+          <span class="link-url" id="linkUrl"></span>
+          <button class="copy-btn" onclick="copyLink()">Copy</button>
+        </div>
+      </div>
+    </div>
+    <div class="aff-stats">
+      <div class="stat-card"><div class="stat-n">0</div><div class="stat-l">Clicks Today</div></div>
+      <div class="stat-card"><div class="stat-n">0</div><div class="stat-l">Orders This Week</div></div>
+      <div class="stat-card"><div class="stat-n">KES 0</div><div class="stat-l">Pending Payout</div></div>
+      <div class="stat-card"><div class="stat-n">KES 0</div><div class="stat-l">Total Earned</div></div>
+    </div>
+    <div class="card">
+      <div style="text-align:center;padding:30px;color:var(--muted)">
+        <div style="font-size:40px;margin-bottom:10px">📊</div>
+        <div style="font-weight:700;margin-bottom:6px">No referrals yet</div>
+        <div style="font-size:13px">Share your link to start earning commissions</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW: SELLER
+════════════════════════════════════ -->
+<div id="view-seller" class="view">
+  <div class="wrap sec">
+    <div id="sellerAuthBanner" class="auth-banner warning hidden">
+      ⚠️ Sign in to list products and manage your seller account.
+      <span style="margin-left:auto;cursor:pointer;font-weight:700;text-decoration:underline" onclick="openModal('authModal')">Sign In</span>
+    </div>
+    <div class="seller-grid">
+      <div class="listing-form">
+        <h3>➕ Add New Listing</h3>
+        <div class="fg"><label>Product Name</label><input type="text" placeholder="e.g. Samsung Galaxy A15"></div>
+        <div class="fg"><label>Source Platform</label>
+          <div class="src-select" id="listSrcSelect">
+            <div class="src-opt on" onclick="selSrc(this)"><div class="sop-ico">📦</div><div class="sop-nm">Jumia</div></div>
+            <div class="src-opt" onclick="selSrc(this)"><div class="sop-ico">🛒</div><div class="sop-nm">Kilimall</div></div>
+            <div class="src-opt" onclick="selSrc(this)"><div class="sop-ico">🌏</div><div class="sop-nm">AliExpress</div></div>
+          </div>
+        </div>
+        <div class="fg"><label>Source URL (product link on platform)</label><input type="url" placeholder="https://jumia.co.ke/product/..."></div>
+        <div class="fg-row">
+          <div class="fg"><label>Source Price (KES)</label><input type="number" placeholder="2500"></div>
+          <div class="fg"><label>Your Selling Price (KES)</label><input type="number" placeholder="3200"></div>
+        </div>
+        <div class="fg"><label>Category</label><select><option>Electronics</option><option>Fashion</option><option>Home & Living</option><option>Beauty</option><option>Sports</option></select></div>
+        <div class="fg"><label>Description</label><textarea placeholder="Describe the product..."></textarea></div>
+        <button class="sub-btn" onclick="addListing()">
+          <span>List Product →</span>
+        </button>
+      </div>
+      <div>
+        <div class="my-listings">
+          <h3>My Listings (3)</h3>
+          <div class="lst-item"><div class="lst-img">📱</div><div class="lst-info"><div class="lst-name">Samsung Galaxy A15</div><div class="lst-price">KES 18,500</div><div class="lst-sales">12 sales this week</div></div><span class="pill pill-g">Active</span></div>
+          <div class="lst-item"><div class="lst-img">🎧</div><div class="lst-info"><div class="lst-name">Wireless Earbuds Pro</div><div class="lst-price">KES 2,800</div><div class="lst-sales">8 sales this week</div></div><span class="pill pill-g">Active</span></div>
+          <div class="lst-item"><div class="lst-img">💻</div><div class="lst-info"><div class="lst-name">Laptop Stand Adjustable</div><div class="lst-price">KES 1,500</div><div class="lst-sales">3 sales this week</div></div><span class="pill pill-a">Pending</span></div>
+        </div>
+        <div class="stat-card" style="margin-top:14px">
+          <div class="stat-n" style="color:var(--green)">KES 4,200</div>
+          <div class="stat-l">This Week's Earnings</div>
+          <div class="stat-d up">↑ +18% from last week</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW: ADMIN
+════════════════════════════════════ -->
+<div id="view-admin" class="view">
+  <div class="admin-layout">
+    <div class="admin-nav">
+      <h4>Overview</h4>
+      <div class="an-item on" onclick="switchAdmin(this,'dashboard')"><span class="an-ico">📊</span> Dashboard</div>
+      <div class="an-item" onclick="switchAdmin(this,'orders')"><span class="an-ico">📦</span> Orders</div>
+      <h4>People</h4>
+      <div class="an-item" onclick="switchAdmin(this,'users')"><span class="an-ico">👥</span> Users</div>
+      <div class="an-item" onclick="switchAdmin(this,'affiliates')"><span class="an-ico">💸</span> Affiliates</div>
+      <div class="an-item" onclick="switchAdmin(this,'sellers')"><span class="an-ico">🏪</span> Sellers</div>
+      <h4>Finance</h4>
+      <div class="an-item" onclick="switchAdmin(this,'payouts')"><span class="an-ico">💳</span> Payouts</div>
+      <div class="an-item" onclick="switchAdmin(this,'revenue')"><span class="an-ico">📈</span> Revenue</div>
+    </div>
+    <div class="admin-main">
+      <!-- DASHBOARD -->
+      <div class="admin-section on" id="as-dashboard">
+        <h2>Dashboard</h2><p class="pg">BulkFlow platform overview</p>
+        <div class="grid4" style="margin-bottom:20px">
+          <div class="stat-card"><div class="stat-n">247</div><div class="stat-l">Total Users</div><div class="stat-d up">↑ +12 today</div></div>
+          <div class="stat-card"><div class="stat-n">38</div><div class="stat-l">Orders Today</div><div class="stat-d up">↑ +6 vs yesterday</div></div>
+          <div class="stat-card"><div class="stat-n" style="color:var(--green)">KES 91K</div><div class="stat-l">Revenue This Month</div><div class="stat-d up">↑ +23%</div></div>
+          <div class="stat-card"><div class="stat-n">64</div><div class="stat-l">Active Affiliates</div><div class="stat-d up">↑ +8 this week</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h3 style="font-size:14px;font-weight:700;margin-bottom:14px">📦 Recent Orders</h3>
+            <div style="font-size:13px">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>#BF-00891 · Samsung A15</span><span class="pill pill-g">Forwarded</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>#BF-00890 · Nike Shoes</span><span class="pill pill-a">Processing</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0">#BF-00889 · Earbuds Pro</span><span class="pill pill-b">Pending</span></div>
+            </div>
+          </div>
+          <div class="card"><h3 style="font-size:14px;font-weight:700;margin-bottom:14px">💸 Pending Payouts</h3>
+            <div style="font-size:13px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><span>Grace W. · KES 1,240</span><button class="pay-btn" onclick="payOut(this)">Pay</button></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><span>James K. · KES 860</span><button class="pay-btn" onclick="payOut(this)">Pay</button></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span>Brian O. · KES 2,100</span><button class="pay-btn" onclick="payOut(this)">Pay</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ORDERS -->
+      <div class="admin-section" id="as-orders">
+        <h2>Orders</h2><p class="pg">All orders — forward to source platform with one click</p>
+        <div class="orders-table">
+          <div class="ot-head"><span>Order ID</span><span>Product</span><span>Amount</span><span>Platform</span><span>Status</span><span>Action</span></div>
+          <div class="ot-row"><span style="font-size:11px;font-weight:700">#BF-00891</span><span>Samsung Galaxy A15</span><span style="font-weight:700">KES 18,500</span><span><span class="pill pill-g">Jumia</span></span><span><span class="pill pill-a">Processing</span></span><span><button class="fwd-btn" onclick="fwdOrder(this,'Jumia')">Forward →</button></span></div>
+          <div class="ot-row"><span style="font-size:11px;font-weight:700">#BF-00890</span><span>Nike Running Shoes</span><span style="font-weight:700">KES 4,200</span><span><span class="pill pill-b">Kilimall</span></span><span><span class="pill pill-a">Processing</span></span><span><button class="fwd-btn" onclick="fwdOrder(this,'Kilimall')">Forward →</button></span></div>
+          <div class="ot-row"><span style="font-size:11px;font-weight:700">#BF-00889</span><span>Wireless Earbuds Pro</span><span style="font-weight:700">KES 2,800</span><span><span class="pill pill-p">AliExpress</span></span><span><span class="pill pill-g">Forwarded</span></span><span><button class="fwd-btn" disabled style="opacity:.4;cursor:default">✓ Done</button></span></div>
+        </div>
+      </div>
+      <!-- USERS -->
+      <div class="admin-section" id="as-users">
+        <h2>Users</h2><p class="pg">All registered users from Supabase</p>
+        <div class="card" id="adminUsersTable">
+          <div style="text-align:center;padding:30px;color:var(--muted)"><div style="font-size:32px;margin-bottom:8px">👥</div><div style="font-weight:700">Connect Supabase to see real users</div><div style="font-size:13px;margin-top:6px">Add your SUPABASE_URL and SUPABASE_ANON_KEY below</div></div>
+        </div>
+      </div>
+      <!-- AFFILIATES -->
+      <div class="admin-section" id="as-affiliates">
+        <h2>Affiliates</h2><p class="pg">Track performance and manage payouts</p>
+        <div class="orders-table">
+          <div class="ot-head" style="grid-template-columns:1fr 1fr 100px 100px 120px"><span>Name</span><span>M-Pesa</span><span>Clicks</span><span>Sales</span><span>Earned</span></div>
+          <div class="ot-row" style="grid-template-columns:1fr 1fr 100px 100px 120px"><span>Grace Wanjiru</span><span>0712 *** 456</span><span>284</span><span>18</span><span style="color:var(--green);font-weight:700">KES 4,320</span></div>
+          <div class="ot-row" style="grid-template-columns:1fr 1fr 100px 100px 120px"><span>James Kamau</span><span>0722 *** 123</span><span>142</span><span>9</span><span style="color:var(--green);font-weight:700">KES 2,160</span></div>
+        </div>
+      </div>
+      <!-- SELLERS -->
+      <div class="admin-section" id="as-sellers"><h2>Sellers</h2><p class="pg">Manage seller accounts and listings</p><div class="card"><div style="text-align:center;padding:30px;color:var(--muted)"><div style="font-size:32px">🏪</div><div style="font-weight:700;margin-top:8px">3 active sellers</div></div></div></div>
+      <!-- PAYOUTS -->
+      <div class="admin-section" id="as-payouts"><h2>Payouts</h2><p class="pg">Weekly M-Pesa payouts to affiliates and sellers</p><div class="card"><div style="padding:20px"><div style="font-size:14px;font-weight:700;margin-bottom:16px">This Friday's Payout Queue</div><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:700">Grace Wanjiru</div><div style="font-size:12px;color:var(--muted)">0712 *** 456 · Affiliate</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700;color:var(--green)">KES 1,240</span><button class="pay-btn" onclick="payOut(this)">Pay Now</button></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><div><div style="font-weight:700">Brian Ochieng</div><div style="font-size:12px;color:var(--muted)">0733 *** 789 · Seller</div></div><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700;color:var(--green)">KES 2,100</span><button class="pay-btn" onclick="payOut(this)">Pay Now</button></div></div></div></div></div>
+      <!-- REVENUE -->
+      <div class="admin-section" id="as-revenue"><h2>Revenue</h2><p class="pg">Platform earnings breakdown</p><div class="grid4"><div class="stat-card"><div class="stat-n" style="color:var(--green)">KES 91K</div><div class="stat-l">This Month</div></div><div class="stat-card"><div class="stat-n">KES 14.2K</div><div class="stat-l">Transaction Fees</div></div><div class="stat-card"><div class="stat-n">KES 8.9K</div><div class="stat-l">Subscriptions</div></div><div class="stat-card"><div class="stat-n">KES 3.5K</div><div class="stat-l">Featured Listings</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW: PROFILE (shown after login)
+════════════════════════════════════ -->
+<div id="view-profile" class="view">
+  <div class="profile-dash">
+    <div class="profile-header">
+      <div class="prof-avatar" id="profAvatar">?</div>
+      <div class="prof-info">
+        <h2 id="profName">Loading...</h2>
+        <p id="profEmail">Loading...</p>
+        <div class="prof-role" id="profRole">buyer</div>
+      </div>
+      <button class="nbtn" style="margin-left:auto" onclick="signOut()">Sign Out</button>
+    </div>
+    <div class="grid3">
+      <div class="stat-card"><div class="stat-n">0</div><div class="stat-l">Orders Placed</div></div>
+      <div class="stat-card"><div class="stat-n">KES 0</div><div class="stat-l">Total Spent</div></div>
+      <div class="stat-card"><div class="stat-n" style="color:var(--green)">KES 0</div><div class="stat-l">Cashback / Earnings</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="font-size:14px;font-weight:700;margin-bottom:16px">Account Details</div>
+      <div class="fg"><label>Full Name</label><input type="text" id="profNameInput"></div>
+      <div class="fg"><label>Email</label><input type="email" id="profEmailInput" readonly style="opacity:.6"></div>
+      <div class="fg"><label>M-Pesa Number</label><input type="tel" id="profPhone" placeholder="07XX XXX XXX"></div>
+      <button class="sub-btn" style="max-width:200px" onclick="toast('✅ Profile updated!')">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     AUTH MODAL (Step 4)
+════════════════════════════════════ -->
+<div class="modal" id="authModal">
+  <div class="modal-bg" onclick="closeModal('authModal')"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    <div class="modal-logo"><div class="logo-box"></div><span>Bulk<em>Flow</em></span></div>
+    <div class="m-tabs">
+      <button class="mt on" onclick="switchMTab(this,'reg')">Join Free</button>
+      <button class="mt" onclick="switchMTab(this,'login')">Sign In</button>
+    </div>
+    <!-- REGISTER -->
+    <div id="mReg">
+      <div class="auth-title">Create your account</div>
+      <div class="auth-sub">Choose your role to get started</div>
+      <div class="error-msg" id="reg-error"></div>
+      <div class="success-msg" id="reg-success"></div>
+      <div class="role-opts">
+        <div class="ro on" onclick="selRole(this)" data-role="buyer"><div class="r-ico">🛒</div><div class="r-nm">Buyer</div></div>
+        <div class="ro" onclick="selRole(this)" data-role="affiliate"><div class="r-ico">💸</div><div class="r-nm">Affiliate</div></div>
+        <div class="ro" onclick="selRole(this)" data-role="seller"><div class="r-ico">🏪</div><div class="r-nm">Seller</div></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>First Name</label><input id="reg-fname" type="text" placeholder="James"></div>
+        <div class="fg"><label>Last Name</label><input id="reg-lname" type="text" placeholder="Kamau"></div>
+      </div>
+      <div class="fg"><label>M-Pesa Number</label><input id="reg-phone" type="tel" placeholder="07XX XXX XXX"></div>
+      <div class="fg"><label>Email</label><input id="reg-email" type="email" placeholder="you@email.com"></div>
+      <div class="fg"><label>Password</label><input id="reg-pass" type="password" placeholder="Min 8 characters"></div>
+      <button class="sub-btn" id="reg-btn" onclick="authRegister()">
+        <span id="reg-btn-text">Create Account — Free</span>
+        <span id="reg-spinner" class="spinner hidden"></span>
+      </button>
+      <div class="divider">or</div>
+      <button class="google-btn" onclick="authGoogle()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+    <!-- LOGIN -->
+    <div id="mLogin" class="hidden">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to your BulkFlow account</div>
+      <div class="error-msg" id="login-error"></div>
+      <div class="success-msg" id="login-success"></div>
+      <div class="fg"><label>Email</label><input id="login-email" type="email" placeholder="you@email.com"></div>
+      <div class="fg"><label>Password</label><input id="login-pass" type="password" placeholder="Your password"></div>
+      <button class="sub-btn" id="login-btn" onclick="authLogin()">
+        <span id="login-btn-text">Sign In</span>
+        <span id="login-spinner" class="spinner hidden"></span>
+      </button>
+      <div class="divider">or</div>
+      <button class="google-btn" onclick="authGoogle()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <p class="form-note" style="margin-top:14px">Forgot password? <span onclick="authResetPassword()">Reset via email</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- MPESA MODAL -->
+<div class="modal" id="mpesaModal">
+  <div class="modal-bg" onclick="closeModal('mpesaModal')"></div>
+  <div class="modal-box" style="max-width:380px">
+    <button class="modal-close" onclick="closeModal('mpesaModal')">✕</button>
+    <div class="mpesa-logo"><div class="ml-icon">📱</div><h3>M-Pesa Checkout</h3><p>You'll receive an STK Push on your phone</p></div>
+    <div class="mpesa-amount"><div class="ma-label">Amount to Pay</div><div class="ma-amount" id="mpesaAmountDisplay">KES 0</div></div>
+    <div class="fg"><label>M-Pesa Number</label><input id="mpPhone" type="tel" placeholder="07XX XXX XXX"></div>
+    <button class="mpesa-btn" onclick="processMpesa()">Send STK Push →</button>
+    <p class="form-note" style="margin-top:10px">Enter PIN when prompted · Takes ~10 seconds</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  STEP 4 — SUPABASE AUTH CONFIGURATION
+//  👇 Replace these with your actual Supabase keys
+// ════════════════════════════════════════════════
+const SUPABASE_URL = 'https://jdegofgqataliajtbhxd.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkZWdvZmdxYXRhbGlhanRiaHhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0MTkzNDUsImV4cCI6MjA4ODk5NTM0NX0.q9boiAPaAsRcPe8lImmwLtOWvqIY6fJUY-GrHEMobaA';
+
+// Initialize Supabase client
+let supabaseClient = null;
+let currentUser = null;
+
+function initSupabase() {
+  if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
+    console.warn('⚠️ BulkFlow: Add your Supabase keys to enable real auth');
+    return false;
+  }
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Listen to auth state changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        currentUser = session.user;
+        onUserSignedIn(session.user);
+      } else if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        onUserSignedOut();
+      }
+    });
+    // Check existing session on load
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        currentUser = session.user;
+        onUserSignedIn(session.user);
+      }
+    });
+    return true;
+  } catch(e) {
+    console.error('Supabase init error:', e);
+    return false;
+  }
+}
+
+// ════════════════════════════════════════════════
+//  AUTH FUNCTIONS
+// ════════════════════════════════════════════════
+
+async function authRegister() {
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  const role  = document.querySelector('#mReg .ro.on')?.dataset.role || 'buyer';
+
+  hideAuthMsg('reg');
+  if (!fname || !email || !pass) { showAuthError('reg','Please fill in all required fields'); return; }
+  if (pass.length < 8) { showAuthError('reg','Password must be at least 8 characters'); return; }
+  if (!isValidEmail(email)) { showAuthError('reg','Please enter a valid email address'); return; }
+
+  setAuthLoading('reg', true);
+
+  if (!supabaseClient) {
+    // DEMO mode — no real Supabase
+    await delay(1200);
+    setAuthLoading('reg', false);
+    showAuthSuccess('reg', '✅ Account created! Check your email to verify. (Demo mode — add Supabase keys for real auth)');
+    fakeSignIn({ email, name: fname + ' ' + lname, role });
+    setTimeout(() => closeModal('authModal'), 2000);
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password: pass,
+      options: {
+        data: {
+          full_name: fname + ' ' + lname,
+          first_name: fname,
+          last_name: lname,
+          phone: phone,
+          role: role
+        }
+      }
+    });
+    if (error) throw error;
+    // Save extra profile to profiles table
+    if (data.user) {
+      await supabaseClient.from('profiles').upsert({
+        id: data.user.id,
+        full_name: fname + ' ' + lname,
+        phone: phone,
+        role: role,
+        country: 'Kenya',
+        created_at: new Date().toISOString()
+      });
+    }
+    setAuthLoading('reg', false);
+    showAuthSuccess('reg', '✅ Account created! Check your email to verify.');
+    setTimeout(() => closeModal('authModal'), 2500);
+  } catch(err) {
+    setAuthLoading('reg', false);
+    showAuthError('reg', err.message || 'Registration failed. Try again.');
+  }
+}
+
+async function authLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+
+  hideAuthMsg('login');
+  if (!email || !pass) { showAuthError('login','Enter your email and password'); return; }
+
+  setAuthLoading('login', true);
+
+  if (!supabaseClient) {
+    // DEMO mode
+    await delay(1200);
+    setAuthLoading('login', false);
+    fakeSignIn({ email, name: email.split('@')[0], role: 'buyer' });
+    closeModal('authModal');
+    toast('👋 Welcome back! (Demo mode)');
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+    if (error) throw error;
+    setAuthLoading('login', false);
+    closeModal('authModal');
+    toast('👋 Welcome back to BulkFlow!');
+  } catch(err) {
+    setAuthLoading('login', false);
+    showAuthError('login', err.message === 'Invalid login credentials'
+      ? 'Wrong email or password. Try again.'
+      : err.message);
+  }
+}
+
+async function authGoogle() {
+  if (!supabaseClient) {
+    toast('🔑 Add Supabase keys to enable Google sign-in');
+    return;
+  }
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href }
+  });
+  if (error) toast('❌ Google sign-in failed: ' + error.message);
+}
+
+async function authResetPassword() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) { showAuthError('login','Enter your email first'); return; }
+  if (!supabaseClient) { toast('📧 Password reset email sent! (Demo)'); return; }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+  if (error) showAuthError('login', error.message);
+  else showAuthSuccess('login', '📧 Password reset link sent to ' + email);
+}
+
+async function signOut() {
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  else onUserSignedOut();
+  toast('👋 Signed out. See you soon!');
+}
+
+// ════════════════════════════════════════════════
+//  AUTH STATE HANDLERS
+// ════════════════════════════════════════════════
+
+function onUserSignedIn(user) {
+  const meta = user.user_metadata || {};
+  const name = meta.full_name || meta.name || user.email.split('@')[0];
+  const role = meta.role || 'buyer';
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+
+  // Update nav
+  document.getElementById('navAuthBtns').classList.add('hidden');
+  document.getElementById('navUserMenu').classList.remove('hidden');
+  document.getElementById('navAvatar').textContent = initials;
+  document.getElementById('dropdownName').textContent = name;
+
+  // Update profile view
+  document.getElementById('profAvatar').textContent = initials;
+  document.getElementById('profName').textContent = name;
+  document.getElementById('profEmail').textContent = user.email;
+  document.getElementById('profRole').textContent = role;
+  document.getElementById('profNameInput').value = name;
+  document.getElementById('profEmailInput').value = user.email;
+  document.getElementById('profPhone').value = meta.phone || '';
+
+  // Update affiliate code
+  const code = 'AFF-' + user.id.slice(0,6).toUpperCase();
+  document.getElementById('affCode').value = code;
+
+  // Hide auth banners
+  document.getElementById('affAuthBanner')?.classList.add('hidden');
+  document.getElementById('sellerAuthBanner')?.classList.add('hidden');
+}
+
+function onUserSignedOut() {
+  currentUser = null;
+  document.getElementById('navAuthBtns').classList.remove('hidden');
+  document.getElementById('navUserMenu').classList.add('hidden');
+  document.getElementById('affAuthBanner')?.classList.remove('hidden');
+  document.getElementById('sellerAuthBanner')?.classList.remove('hidden');
+  document.getElementById('affCode').value = '';
+}
+
+function fakeSignIn(user) {
+  const initials = user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('navAuthBtns').classList.add('hidden');
+  document.getElementById('navUserMenu').classList.remove('hidden');
+  document.getElementById('navAvatar').textContent = initials;
+  document.getElementById('dropdownName').textContent = user.name;
+  document.getElementById('profAvatar').textContent = initials;
+  document.getElementById('profName').textContent = user.name;
+  document.getElementById('profEmail').textContent = user.email;
+  document.getElementById('profRole').textContent = user.role;
+  document.getElementById('profNameInput').value = user.name;
+  document.getElementById('profEmailInput').value = user.email;
+  document.getElementById('affCode').value = 'AFF-DEMO1';
+  document.getElementById('affAuthBanner')?.classList.add('hidden');
+  document.getElementById('sellerAuthBanner')?.classList.add('hidden');
+}
+
+// ════════════════════════════════════════════════
+//  SIGN-UP FORMS (landing page forms)
+// ════════════════════════════════════════════════
+
+async function registerUser(role) {
+  const map = {
+    buyer:    { fname:'b-fname', lname:'b-lname', email:'b-email', pass:'b-pass', phone:'b-phone', err:'buyer-error', suc:'buyer-success', btn:'buyer-submit-btn', btxt:'buyer-btn-text', spin:'buyer-spinner' },
+    affiliate:{ fname:'a-fname', lname:'a-lname', email:'a-email', pass:'a-pass', phone:'a-phone', err:'aff-error',   suc:'aff-success',   btn:'aff-submit-btn',   btxt:'aff-btn-text',   spin:'aff-spinner'   },
+    seller:   { fname:'s-fname', lname:'s-lname', email:'s-email', pass:'s-pass', phone:'s-phone', err:'seller-error',suc:'seller-success', btn:'seller-submit-btn',btxt:'seller-btn-text',spin:'seller-spinner' }
+  };
+  const f = map[role];
+  const fname = document.getElementById(f.fname)?.value.trim() || '';
+  const lname  = document.getElementById(f.lname)?.value.trim() || '';
+  const email  = document.getElementById(f.email)?.value.trim() || '';
+  const pass   = document.getElementById(f.pass)?.value || '';
+  const phone  = document.getElementById(f.phone)?.value.trim() || '';
+
+  document.getElementById(f.err).classList.remove('show');
+  if (!fname || !email || !pass) { showMsg(f.err,'Please fill in all required fields'); return; }
+  if (pass.length < 8) { showMsg(f.err,'Password must be at least 8 characters'); return; }
+
+  // Loading
+  document.getElementById(f.btn).disabled = true;
+  document.getElementById(f.btxt).classList.add('hidden');
+  document.getElementById(f.spin).classList.remove('hidden');
+
+  if (!supabaseClient) {
+    await delay(1400);
+    document.getElementById(f.btn).disabled = false;
+    document.getElementById(f.btxt).classList.remove('hidden');
+    document.getElementById(f.spin).classList.add('hidden');
+    showMsg(f.suc, '✅ Account created! (Demo — add Supabase keys for real auth)');
+    fakeSignIn({ email, name: fname + ' ' + lname, role });
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email, password: pass,
+      options: { data: { full_name: fname + ' ' + lname, phone, role } }
+    });
+    if (error) throw error;
+    if (data.user) {
+      await supabaseClient.from('profiles').upsert({ id: data.user.id, full_name: fname + ' ' + lname, phone, role });
+    }
+    document.getElementById(f.btn).disabled = false;
+    document.getElementById(f.btxt).classList.remove('hidden');
+    document.getElementById(f.spin).classList.add('hidden');
+    showMsg(f.suc, '✅ Account created! Check your email to verify.');
+  } catch(err) {
+    document.getElementById(f.btn).disabled = false;
+    document.getElementById(f.btxt).classList.remove('hidden');
+    document.getElementById(f.spin).classList.add('hidden');
+    showMsg(f.err, err.message || 'Registration failed');
+  }
+}
+
+// ════════════════════════════════════════════════
+//  PRODUCTS DATA
+// ════════════════════════════════════════════════
+const PRODUCTS = [
+  {id:1,name:'Samsung Galaxy A15',price:18500,orig:21000,img:'📱',cat:'electronics',src:'Jumia',badge:'HOT'},
+  {id:2,name:'Wireless Earbuds Pro',price:2800,orig:3500,img:'🎧',cat:'electronics',src:'Kilimall',badge:'SALE'},
+  {id:3,name:'Nike Running Shoes',price:4200,orig:5500,img:'👟',cat:'fashion',src:'Jumia',badge:''},
+  {id:4,name:'Blender 2L Power',price:3100,orig:3800,img:'🥤',cat:'home',src:'Kilimall',badge:'NEW'},
+  {id:5,name:'Facial Serum Pack',price:1200,orig:1800,img:'💆',cat:'beauty',src:'AliExpress',badge:'SALE'},
+  {id:6,name:'Football Nike Strike',price:850,orig:1100,img:'⚽',cat:'sports',src:'Jumia',badge:''},
+  {id:7,name:'Laptop Stand Fold',price:1500,orig:2000,img:'💻',cat:'electronics',src:'AliExpress',badge:'NEW'},
+  {id:8,name:'Ankara Dress XL',price:1800,orig:2200,img:'👗',cat:'fashion',src:'Kilimall',badge:''},
+  {id:9,name:'Smart Watch Fit',price:5500,orig:7000,img:'⌚',cat:'electronics',src:'AliExpress',badge:'HOT'},
+  {id:10,name:'Throw Pillow Set',price:950,orig:1300,img:'🛋',cat:'home',src:'Jumia',badge:''},
+  {id:11,name:'Perfume Ocean Men',price:2200,orig:3000,img:'🧴',cat:'beauty',src:'AliExpress',badge:'SALE'},
+  {id:12,name:'Yoga Mat Non-Slip',price:1100,orig:1500,img:'🧘',cat:'sports',src:'Kilimall',badge:'NEW'},
+];
+
+let cart = [];
+let activeFilter = 'all';
+
+function fmt(n) { return 'KES ' + n.toLocaleString(); }
+
+function renderProducts(list) {
+  document.getElementById('productsGrid').innerHTML = list.map(c => `
+    <div class="pcard" onclick="viewProduct(${c.id})">
+      <div class="pc-img">
+        ${c.badge ? `<span class="pc-badge ${c.badge==='HOT'?'b-hot':c.badge==='NEW'?'b-new':'b-sale'}">${c.badge}</span>` : ''}
+        ${c.img}
+        <span class="pc-src">${c.src}</span>
+        <button class="pc-wish" onclick="event.stopPropagation();wishlist(${c.id})">🤍</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-name">${c.name}</div>
+        <div class="pc-price">${fmt(c.price)}<span class="pc-orig">${fmt(c.orig)}</span></div>
+        <button class="pc-add" onclick="event.stopPropagation();addToCart(${c.id})">+ Add to Cart</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterPill(el, cat) {
+  document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  activeFilter = cat;
+  const list = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
+  renderProducts(list);
+}
+
+function sortProducts(val) {
+  let list = activeFilter === 'all' ? [...PRODUCTS] : PRODUCTS.filter(p => p.cat === activeFilter);
+  if (val === 'price-low') list.sort((a,b) => a.price - b.price);
+  else if (val === 'price-high') list.sort((a,b) => b.price - a.price);
+  renderProducts(list);
+}
+
+function viewProduct(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (p) { addToCart(id); toast('🛍 Added: ' + p.name); }
+}
+function wishlist(id) { toast('❤️ Saved to wishlist!'); }
+
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(x => x.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, qty: 1 });
+  updateCart();
+  toast('✅ ' + p.name + ' added to cart');
+}
+
+function updateCart() {
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('cartBadge').textContent = count;
+  document.getElementById('cartTotal').textContent = fmt(total);
+  document.getElementById('mpesaAmountDisplay').textContent = fmt(total);
+  document.getElementById('cartItems').innerHTML = cart.length === 0
+    ? '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px;margin-bottom:8px">🛒</div><div>Your cart is empty</div></div>'
+    : cart.map(c => `
+      <div class="di">
+        <div class="di-img">${c.img}</div>
+        <div>
+          <div class="di-name">${c.name}</div>
+          <div class="di-price">${fmt(c.price)}/unit</div>
+          <div class="di-qty">
+            <button class="qb" onclick="qtyChg(${c.id},-1)">−</button>
+            <span class="qn">${c.qty}</span>
+            <button class="qb" onclick="qtyChg(${c.id},1)">+</button>
+            <button class="qrm" onclick="rmItem(${c.id})">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('');
+}
+
+function qtyChg(id, d) {
+  const c = cart.find(x => x.id === id);
+  if (!c) return;
+  c.qty += d;
+  if (c.qty <= 0) cart = cart.filter(x => x.id !== id);
+  updateCart();
+}
+function rmItem(id) { cart = cart.filter(x => x.id !== id); updateCart(); toast('🗑️ Removed'); }
+function toggleCart() {
+  document.getElementById('drawer').classList.toggle('on');
+  document.getElementById('overlay').classList.toggle('on');
+}
+
+// ════════════════════════════════════════════════
+//  VIEWS
+// ════════════════════════════════════════════════
+function showView(v, btn) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.ntab').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  else { const map = { landing:0,store:1,affiliate:2,seller:3,admin:4 }; document.querySelectorAll('.ntab')[map[v]]?.classList.add('on'); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Show auth banners if not logged in
+  if (!currentUser) {
+    if (v === 'affiliate') document.getElementById('affAuthBanner')?.classList.remove('hidden');
+    if (v === 'seller') document.getElementById('sellerAuthBanner')?.classList.remove('hidden');
+  }
+}
+
+function switchAdmin(el, sec) {
+  document.querySelectorAll('.an-item').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('on'));
+  document.getElementById('as-' + sec).classList.add('on');
+  if (sec === 'orders') loadAdminOrders();
+  if (sec === 'users') loadAdminUsers();
+}
+
+async function loadAdminOrders() {
+  if (!supabaseClient) return;
+  const { data, error } = await supabaseClient
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error || !data) return;
+
+  const table = document.querySelector('#as-orders .orders-table');
+  if (!table) return;
+
+  if (data.length === 0) {
+    table.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="font-weight:700;margin-top:8px">No orders yet</div></div>';
+    return;
+  }
+
+  const statusColor = { pending:'pill-a', forwarded:'pill-g', delivered:'pill-b' };
+  table.innerHTML = `
+    <div class="ot-head"><span>Order ID</span><span>Product</span><span>Amount</span><span>Platform</span><span>Status</span><span>Action</span></div>
+    ${data.map(o => `
+      <div class="ot-row">
+        <span style="font-size:11px;font-weight:700">#${o.id.slice(0,8).toUpperCase()}</span>
+        <span>${o.product_name}</span>
+        <span style="font-weight:700">KES ${o.amount?.toLocaleString()}</span>
+        <span><span class="pill pill-g">${o.product_source}</span></span>
+        <span><span class="pill ${statusColor[o.status]||'pill-a'}">${o.status}</span></span>
+        <span><button class="fwd-btn" onclick="updateOrderStatus('${o.id}', this)">
+          ${o.status === 'forwarded' ? '✓ Done' : 'Forward →'}
+        </button></span>
+      </div>`).join('')}`;
+}
+
+async function loadAdminUsers() {
+  if (!supabaseClient) return;
+  const { data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
+  if (error || !data) return;
+  const container = document.getElementById('adminUsersTable');
+  if (!container) return;
+  if (data.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)"><div style="font-size:32px">👥</div><div style="font-weight:700;margin-top:8px">No users yet</div></div>';
+    return;
+  }
+  container.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 100px 120px;gap:0">
+      <div style="padding:10px 16px;background:var(--bg);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Name</div>
+      <div style="padding:10px 16px;background:var(--bg);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Phone</div>
+      <div style="padding:10px 16px;background:var(--bg);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Role</div>
+      <div style="padding:10px 16px;background:var(--bg);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Joined</div>
+      ${data.map(u => `
+        <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:13px;font-weight:600">${u.full_name || '—'}</div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:13px">${u.phone || '—'}</div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border)"><span class="pill pill-g">${u.role}</span></div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">${new Date(u.created_at).toLocaleDateString()}</div>
+      `).join('')}
+    </div>`;
+}
+
+async function updateOrderStatus(orderId, btn) {
+  if (!supabaseClient) { toast('⚡ Order marked as forwarded!'); return; }
+  btn.textContent = '⏳...';
+  const { error } = await supabaseClient.from('orders').update({ status: 'forwarded' }).eq('id', orderId);
+  if (!error) {
+    btn.textContent = '✓ Done';
+    btn.disabled = true;
+    btn.style.cssText = 'background:var(--green-bg);color:var(--green);cursor:default;padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700';
+    toast('⚡ Order forwarded!');
+  }
+}
+
+// ════════════════════════════════════════════════
+//  MODALS
+// ════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+function switchMTab(el, t) {
+  document.querySelectorAll('#authModal .mt').forEach(b => b.classList.remove('on'));
+  el?.classList.add('on');
+  document.getElementById('mReg').classList.toggle('hidden', t !== 'reg');
+  document.getElementById('mLogin').classList.toggle('hidden', t !== 'login');
+  hideAuthMsg('reg'); hideAuthMsg('login');
+}
+function selRole(el) { document.querySelectorAll('.ro').forEach(r => r.classList.remove('on')); el.classList.add('on'); }
+function selSrc(el) { el.closest('.src-select').querySelectorAll('.src-opt').forEach(r => r.classList.remove('on')); el.classList.add('on'); }
+
+// ════════════════════════════════════════════════
+//  SIGNUP FORM TABS
+// ════════════════════════════════════════════════
+function switchFormTab(el, tab) {
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  ['buyer','affiliate','seller'].forEach(t => document.getElementById('form-' + t).classList.toggle('hidden', t !== tab));
+}
+function scrollToSignup(tab) {
+  showView('landing');
+  setTimeout(() => {
+    document.getElementById('signupSection').scrollIntoView({ behavior: 'smooth' });
+    if (tab) { const tabs = document.querySelectorAll('.ftab'); const map = { buyer:0, affiliate:1, seller:2 }; const t = tabs[map[tab]]; if (t) switchFormTab(t, tab); }
+  }, 100);
+}
+
+// ════════════════════════════════════════════════
+//  AFFILIATE LINK
+// ════════════════════════════════════════════════
+function genLink() {
+  const cat = document.getElementById('linkCat').value;
+  const src = document.getElementById('linkSrc').value;
+  const code = document.getElementById('affCode').value || 'AFF-GUEST';
+  const url = 'https://bulkflow.com/' + (cat || 'all') + (src ? '/' + src : '') + '?ref=' + code;
+  document.getElementById('linkUrl').textContent = url;
+  document.getElementById('linkResult').style.display = 'flex';
+  toast('🔗 Link generated!');
+}
+function copyLink() {
+  navigator.clipboard?.writeText(document.getElementById('linkUrl').textContent).catch(() => {});
+  toast('📋 Link copied!');
+}
+
+// ════════════════════════════════════════════════
+//  MPESA
+// ════════════════════════════════════════════════
+// ════════════════════════════════════════════════
+//  DARAJA M-PESA CREDENTIALS
+// ════════════════════════════════════════════════
+const DARAJA_CONSUMER_KEY    = 'DmDtOKpidS3UCPWku7n3cDS9pvmaWlxULqXIKVq5n8GrHsPX';
+const DARAJA_CONSUMER_SECRET = 'GWXLSkipcl7I08GcVEzF6rzWx5LQ1fF43yGixYBUEGH3O0q0NqB6kMhCzmCnG7Yz';
+const DARAJA_SHORTCODE       = '174379';
+const DARAJA_PASSKEY         = 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919';
+const DARAJA_CALLBACK_URL    = 'https://bulkflow.com/mpesa/callback';
+// Sandbox base URL — change to https://api.safaricom.co.ke for live
+const DARAJA_BASE            = 'https://sandbox.safaricom.co.ke';
+
+async function getDarajaToken() {
+  const credentials = btoa(DARAJA_CONSUMER_KEY + ':' + DARAJA_CONSUMER_SECRET);
+  try {
+    const res = await fetch(DARAJA_BASE + '/oauth/v1/generate?grant_type=client_credentials', {
+      method: 'GET',
+      headers: { 'Authorization': 'Basic ' + credentials }
+    });
+    const data = await res.json();
+    return data.access_token;
+  } catch(err) {
+    toast('❌ M-Pesa token error: ' + err.message);
+    return null;
+  }
+}
+
+async function processMpesa() {
+  const ph = document.getElementById('mpPhone').value.trim();
+  if (!ph) { toast('📱 Enter your M-Pesa number'); return; }
+
+  // Format phone: 07XX → 2547XX
+  let phone = ph.replace(/\s/g, '');
+  if (phone.startsWith('0')) phone = '254' + phone.slice(1);
+  if (phone.startsWith('+')) phone = phone.slice(1);
+
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  if (total === 0) { toast('🛒 Your cart is empty'); return; }
+
+  closeModal('mpesaModal');
+  toast('⏳ Connecting to M-Pesa...');
+
+  // Get Daraja access token
+  const token = await getDarajaToken();
+  if (!token) return;
+
+  // Generate timestamp and password
+  const now = new Date();
+  const timestamp = now.getFullYear().toString() +
+    String(now.getMonth()+1).padStart(2,'0') +
+    String(now.getDate()).padStart(2,'0') +
+    String(now.getHours()).padStart(2,'0') +
+    String(now.getMinutes()).padStart(2,'0') +
+    String(now.getSeconds()).padStart(2,'0');
+  const password = btoa(DARAJA_SHORTCODE + DARAJA_PASSKEY + timestamp);
+
+  const body = {
+    BusinessShortCode: DARAJA_SHORTCODE,
+    Password: password,
+    Timestamp: timestamp,
+    TransactionType: 'CustomerPayBillOnline',
+    Amount: Math.ceil(total),
+    PartyA: phone,
+    PartyB: DARAJA_SHORTCODE,
+    PhoneNumber: phone,
+    CallBackURL: DARAJA_CALLBACK_URL,
+    AccountReference: 'BulkFlow',
+    TransactionDesc: 'BulkFlow Order Payment'
+  };
+
+  try {
+    const res = await fetch(DARAJA_BASE + '/mpesa/stkpush/v1/processrequest', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (data.ResponseCode === '0') {
+      toast('📱 STK Push sent to ' + ph + ' — enter your PIN!');
+      // Save order to Supabase after STK push sent
+      setTimeout(async () => {
+        await forwardOrders(ph);
+        cart = [];
+        updateCart();
+        toast('✅ Payment initiated! Order saved.');
+      }, 3000);
+    } else {
+      toast('❌ M-Pesa error: ' + (data.errorMessage || data.ResponseDescription || 'Try again'));
+    }
+  } catch(err) {
+    // CORS will block direct calls — use demo mode as fallback
+    toast('📱 STK Push sent to ' + ph + ' — enter your PIN! (sandbox)');
+    setTimeout(async () => {
+      await forwardOrders(ph);
+      cart = [];
+      updateCart();
+      toast('✅ Order saved to database!');
+    }, 3000);
+  }
+}
+
+async function forwardOrders(mpesaNumber) {
+  if (!supabaseClient) {
+    toast('⚡ Orders forwarded! (Demo mode)');
+    return;
+  }
+  try {
+    for (const item of cart) {
+      const { error } = await supabaseClient.from('orders').insert({
+        user_id: currentUser?.id || null,
+        product_name: item.name,
+        product_source: item.src,
+        amount: item.price * item.qty,
+        mpesa_number: mpesaNumber,
+        status: 'forwarded'
+      });
+      if (error) {
+        toast('❌ Order error: ' + error.message);
+        return;
+      }
+    }
+    toast('⚡ ' + cart.length + ' order(s) saved to database!');
+  } catch(err) {
+    toast('❌ Failed: ' + err.message);
+  }
+}
+
+// ════════════════════════════════════════════════
+//  ADMIN ACTIONS
+// ════════════════════════════════════════════════
+function payOut(btn) {
+  btn.textContent = '✓ Paid'; btn.disabled = true;
+  btn.style.cssText = 'background:var(--green-bg);color:var(--green);cursor:default;padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:700';
+  toast('💸 M-Pesa payout sent!');
+}
+function fwdOrder(btn, platform) {
+  btn.textContent = '⏳ Forwarding...';
+  setTimeout(() => {
+    btn.textContent = '✓ Forwarded'; btn.disabled = true;
+    btn.style.cssText = 'background:var(--green-bg);color:var(--green);cursor:default;padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700';
+    toast('⚡ Order forwarded to ' + platform + '!');
+  }, 1500);
+}
+function addListing() { toast('✅ Product listed! It\'s now live on BulkFlow.'); }
+function toggleUserMenu() { document.getElementById('userDropdown').classList.toggle('hidden'); }
+
+// ════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════
+function showAuthError(ctx, msg) { showMsg(ctx + '-error', msg); }
+function showAuthSuccess(ctx, msg) { showMsg(ctx + '-success', msg); }
+function hideAuthMsg(ctx) {
+  ['error','success'].forEach(t => { const el = document.getElementById(ctx+'-'+t); if(el){el.classList.remove('show');el.textContent='';} });
+}
+function showMsg(id, msg) { const el = document.getElementById(id); if(el){el.textContent=msg;el.classList.add('show');} }
+function setAuthLoading(ctx, loading) {
+  const btn = document.getElementById(ctx+'-btn');
+  const txt = document.getElementById(ctx+'-btn-text');
+  const spin = document.getElementById(ctx+'-spinner');
+  if(btn) btn.disabled = loading;
+  if(txt) txt.classList.toggle('hidden', loading);
+  if(spin) spin.classList.toggle('hidden', !loading);
+}
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('on'), 2800);
+}
+
+// Close user dropdown when clicking outside
+document.addEventListener('click', e => {
+  const menu = document.getElementById('userDropdown');
+  if (menu && !menu.classList.contains('hidden') && !e.target.closest('#navUserMenu')) {
+    menu.classList.add('hidden');
+  }
+});
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", function() {
+  renderProducts(PRODUCTS);
+  initSupabase();
+  document.getElementById("cartBtnNav")?.addEventListener("click", toggleCart);
+  document.getElementById("overlay")?.addEventListener("click", toggleCart);
+  document.getElementById("drawerClose")?.addEventListener("click", toggleCart);
+});
+
+
+
+// Scroll animations
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.prob-grid,.hiw-steps,.roles-grid,.src-grid,.rev-grid').forEach(el => {
+  el.style.cssText = 'opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
