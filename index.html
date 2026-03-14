@@ -454,7 +454,6 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
     <button class="cart-btn" id="cartBtnNav">🛒<span class="cbadge" id="cartBadge">0</span></button>
   </div>
 </nav>
-
 <!-- CART DRAWER -->
 <div class="overlay" id="overlay"></div>
 <div class="drawer" id="drawer">
@@ -815,9 +814,8 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       </div>
     </div>
   </div>
-</div>
-
-<!-- ═══════════════════════════════════
+  </div>
+  <!-- ═══════════════════════════════════
      VIEW: ADMIN
 ════════════════════════════════════ -->
 <div id="view-admin" class="view">
@@ -986,9 +984,8 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       <p class="form-note" style="margin-top:14px">Forgot password? <span onclick="authResetPassword()">Reset via email</span></p>
     </div>
   </div>
-</div>
-
-<!-- MPESA MODAL -->
+  </div>
+  <!-- MPESA MODAL -->
 <div class="modal" id="mpesaModal">
   <div class="modal-bg" onclick="closeModal('mpesaModal')"></div>
   <div class="modal-box" style="max-width:380px">
@@ -1154,6 +1151,16 @@ async function authGoogle() {
     options: { redirectTo: window.location.href }
   });
   if (error) toast('❌ Google sign-in failed: ' + error.message);
+}async function authGoogle() {
+  if (!supabaseClient) {
+    toast('🔑 Add Supabase keys to enable Google sign-in');
+    return;
+  }
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href }
+  });
+  if (error) toast('❌ Google sign-in failed: ' + error.message);
 }
 
 async function authResetPassword() {
@@ -1265,9 +1272,7 @@ async function registerUser(role) {
     showMsg(f.suc, '✅ Account created! (Demo — add Supabase keys for real auth)');
     fakeSignIn({ email, name: fname + ' ' + lname, role });
     return;
-  }
-
-  try {
+  }try {
     const { data, error } = await supabaseClient.auth.signUp({
       email, password: pass,
       options: { data: { full_name: fname + ' ' + lname, phone, role } }
@@ -1381,9 +1386,8 @@ function updateCart() {
           </div>
         </div>
       </div>`).join('');
-}
-
-function qtyChg(id, d) {
+  }
+  function qtyChg(id, d) {
   const c = cart.find(x => x.id === id);
   if (!c) return;
   c.qty += d;
@@ -1542,41 +1546,9 @@ function copyLink() {
 
 // ════════════════════════════════════════════════
 //  MPESA
-// ════════════════════════════════════════════════
-// ════════════════════════════════════════════════
-//  DARAJA M-PESA CREDENTIALS
-// ════════════════════════════════════════════════
-const DARAJA_CONSUMER_KEY    = 'DmDtOKpidS3UCPWku7n3cDS9pvmaWlxULqXIKVq5n8GrHsPX';
-const DARAJA_CONSUMER_SECRET = 'GWXLSkipcl7I08GcVEzF6rzWx5LQ1fF43yGixYBUEGH3O0q0NqB6kMhCzmCnG7Yz';
-const DARAJA_SHORTCODE       = '174379';
-const DARAJA_PASSKEY         = 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919';
-const DARAJA_CALLBACK_URL    = 'https://bulkflow.com/mpesa/callback';
-// Sandbox base URL — change to https://api.safaricom.co.ke for live
-const DARAJA_BASE            = 'https://sandbox.safaricom.co.ke';
-
-async function getDarajaToken() {
-  const credentials = btoa(DARAJA_CONSUMER_KEY + ':' + DARAJA_CONSUMER_SECRET);
-  try {
-    const res = await fetch(DARAJA_BASE + '/oauth/v1/generate?grant_type=client_credentials', {
-      method: 'GET',
-      headers: { 'Authorization': 'Basic ' + credentials }
-    });
-    const data = await res.json();
-    return data.access_token;
-  } catch(err) {
-    toast('❌ M-Pesa token error: ' + err.message);
-    return null;
-  }
-}
-
 async function processMpesa() {
   const ph = document.getElementById('mpPhone').value.trim();
   if (!ph) { toast('📱 Enter your M-Pesa number'); return; }
-
-  // Format phone: 07XX → 2547XX
-  let phone = ph.replace(/\s/g, '');
-  if (phone.startsWith('0')) phone = '254' + phone.slice(1);
-  if (phone.startsWith('+')) phone = phone.slice(1);
 
   const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
   if (total === 0) { toast('🛒 Your cart is empty'); return; }
@@ -1584,70 +1556,27 @@ async function processMpesa() {
   closeModal('mpesaModal');
   toast('⏳ Connecting to M-Pesa...');
 
-  // Get Daraja access token
-  const token = await getDarajaToken();
-  if (!token) return;
-
-  // Generate timestamp and password
-  const now = new Date();
-  const timestamp = now.getFullYear().toString() +
-    String(now.getMonth()+1).padStart(2,'0') +
-    String(now.getDate()).padStart(2,'0') +
-    String(now.getHours()).padStart(2,'0') +
-    String(now.getMinutes()).padStart(2,'0') +
-    String(now.getSeconds()).padStart(2,'0');
-  const password = btoa(DARAJA_SHORTCODE + DARAJA_PASSKEY + timestamp);
-
-  const body = {
-    BusinessShortCode: DARAJA_SHORTCODE,
-    Password: password,
-    Timestamp: timestamp,
-    TransactionType: 'CustomerPayBillOnline',
-    Amount: Math.ceil(total),
-    PartyA: phone,
-    PartyB: DARAJA_SHORTCODE,
-    PhoneNumber: phone,
-    CallBackURL: DARAJA_CALLBACK_URL,
-    AccountReference: 'BulkFlow',
-    TransactionDesc: 'BulkFlow Order Payment'
-  };
-
   try {
-    const res = await fetch(DARAJA_BASE + '/mpesa/stkpush/v1/processrequest', {
+    // Call Netlify serverless function — handles all Daraja logic
+    const res = await fetch('/.netlify/functions/mpesa', {
       method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + token,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(body)
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: ph, amount: total })
     });
     const data = await res.json();
 
-    if (data.ResponseCode === '0') {
+    if (data.success) {
       toast('📱 STK Push sent to ' + ph + ' — enter your PIN!');
-      // Save order to Supabase after STK push sent
-      setTimeout(async () => {
-        await forwardOrders(ph);
-        cart = [];
-        updateCart();
-        toast('✅ Payment initiated! Order saved.');
-      }, 3000);
-    } else {
-      toast('❌ M-Pesa error: ' + (data.errorMessage || data.ResponseDescription || 'Try again'));
-    }
-  } catch(err) {
-    // CORS will block direct calls — use demo mode as fallback
-    toast('📱 STK Push sent to ' + ph + ' — enter your PIN! (sandbox)');
-    setTimeout(async () => {
       await forwardOrders(ph);
       cart = [];
       updateCart();
-      toast('✅ Order saved to database!');
-    }, 3000);
+    } else {
+      toast('❌ M-Pesa error: ' + (data.error || 'Try again'));
+    }
+  } catch(err) {
+    toast('❌ Payment error: ' + err.message);
   }
-}
-
-async function forwardOrders(mpesaNumber) {
+  }async function forwardOrders(mpesaNumber) {
   if (!supabaseClient) {
     toast('⚡ Orders forwarded! (Demo mode)');
     return;
