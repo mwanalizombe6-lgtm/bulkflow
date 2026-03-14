@@ -339,8 +339,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
 .fwd-btn:hover{background:var(--green);color:#fff}
 .pay-btn{background:#fff0f6;color:var(--red);border:none;padding:5px 11px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s}
 .pay-btn:hover{background:var(--red);color:#fff}
-
-/* MODALS */
+  /* MODALS */
 .modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 .modal-bg{position:absolute;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
@@ -552,9 +551,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
         <div class="role-card"><div class="rico">🔄</div><h3>Dropshippers</h3><p>Find products cheap on AliExpress. List them on BulkFlow at a markup. Never touch the product. Pure profit margin.</p><div class="earn">Your Markup</div><div class="earn-l">Unlimited earning</div><button class="role-cta" onclick="scrollToSignup('seller')">Start Dropshipping</button></div>
       </div>
     </div>
-  </section>
-
-  <!-- SOURCES -->
+          </section><!-- SOURCES -->
   <section class="sources">
     <div class="sources-inner">
       <h2>Powered by 3 Platforms</h2>
@@ -681,9 +678,8 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
         <button class="cbtn-o" onclick="showView('store')">Browse Products</button>
       </div>
     </div>
-  </section>
-
-  <!-- FOOTER -->
+        </section>
+                                <!-- FOOTER -->
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-grid">
@@ -814,8 +810,9 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       </div>
     </div>
   </div>
-  </div>
-  <!-- ═══════════════════════════════════
+</div>
+
+<!-- ═══════════════════════════════════
      VIEW: ADMIN
 ════════════════════════════════════ -->
 <div id="view-admin" class="view">
@@ -858,8 +855,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
             </div>
           </div>
         </div>
-      </div>
-      <!-- ORDERS -->
+                                                      </div>     <!-- ORDERS -->
       <div class="admin-section" id="as-orders">
         <h2>Orders</h2><p class="pg">All orders — forward to source platform with one click</p>
         <div class="orders-table">
@@ -985,7 +981,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
     </div>
   </div>
   </div>
-  <!-- MPESA MODAL -->
+                                                                                                                                                                                                                                                                                                                    <!-- MPESA MODAL -->
 <div class="modal" id="mpesaModal">
   <div class="modal-bg" onclick="closeModal('mpesaModal')"></div>
   <div class="modal-box" style="max-width:380px">
@@ -1098,8 +1094,7 @@ async function authRegister() {
         country: 'Kenya',
         created_at: new Date().toISOString()
       });
-    }
-    setAuthLoading('reg', false);
+    }setAuthLoading('reg', false);
     showAuthSuccess('reg', '✅ Account created! Check your email to verify.');
     setTimeout(() => closeModal('authModal'), 2500);
   } catch(err) {
@@ -1142,16 +1137,6 @@ async function authLogin() {
 }
 
 async function authGoogle() {
-  if (!supabaseClient) {
-    toast('🔑 Add Supabase keys to enable Google sign-in');
-    return;
-  }
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: window.location.href }
-  });
-  if (error) toast('❌ Google sign-in failed: ' + error.message);
-}async function authGoogle() {
   if (!supabaseClient) {
     toast('🔑 Add Supabase keys to enable Google sign-in');
     return;
@@ -1242,8 +1227,7 @@ function fakeSignIn(user) {
 //  SIGN-UP FORMS (landing page forms)
 // ════════════════════════════════════════════════
 
-async function registerUser(role) {
-  const map = {
+async function registerUser(role) {const map = {
     buyer:    { fname:'b-fname', lname:'b-lname', email:'b-email', pass:'b-pass', phone:'b-phone', err:'buyer-error', suc:'buyer-success', btn:'buyer-submit-btn', btxt:'buyer-btn-text', spin:'buyer-spinner' },
     affiliate:{ fname:'a-fname', lname:'a-lname', email:'a-email', pass:'a-pass', phone:'a-phone', err:'aff-error',   suc:'aff-success',   btn:'aff-submit-btn',   btxt:'aff-btn-text',   spin:'aff-spinner'   },
     seller:   { fname:'s-fname', lname:'s-lname', email:'s-email', pass:'s-pass', phone:'s-phone', err:'seller-error',suc:'seller-success', btn:'seller-submit-btn',btxt:'seller-btn-text',spin:'seller-spinner' }
@@ -1272,7 +1256,9 @@ async function registerUser(role) {
     showMsg(f.suc, '✅ Account created! (Demo — add Supabase keys for real auth)');
     fakeSignIn({ email, name: fname + ' ' + lname, role });
     return;
-  }try {
+  }
+
+  try {
     const { data, error } = await supabaseClient.auth.signUp({
       email, password: pass,
       options: { data: { full_name: fname + ' ' + lname, phone, role } }
@@ -1294,41 +1280,61 @@ async function registerUser(role) {
 }
 
 // ════════════════════════════════════════════════
-//  PRODUCTS DATA
+//  PRODUCTS — loaded from Supabase
 // ════════════════════════════════════════════════
-const PRODUCTS = [
-  {id:1,name:'Samsung Galaxy A15',price:18500,orig:21000,img:'📱',cat:'electronics',src:'Jumia',badge:'HOT'},
-  {id:2,name:'Wireless Earbuds Pro',price:2800,orig:3500,img:'🎧',cat:'electronics',src:'Kilimall',badge:'SALE'},
-  {id:3,name:'Nike Running Shoes',price:4200,orig:5500,img:'👟',cat:'fashion',src:'Jumia',badge:''},
-  {id:4,name:'Blender 2L Power',price:3100,orig:3800,img:'🥤',cat:'home',src:'Kilimall',badge:'NEW'},
-  {id:5,name:'Facial Serum Pack',price:1200,orig:1800,img:'💆',cat:'beauty',src:'AliExpress',badge:'SALE'},
-  {id:6,name:'Football Nike Strike',price:850,orig:1100,img:'⚽',cat:'sports',src:'Jumia',badge:''},
-  {id:7,name:'Laptop Stand Fold',price:1500,orig:2000,img:'💻',cat:'electronics',src:'AliExpress',badge:'NEW'},
-  {id:8,name:'Ankara Dress XL',price:1800,orig:2200,img:'👗',cat:'fashion',src:'Kilimall',badge:''},
-  {id:9,name:'Smart Watch Fit',price:5500,orig:7000,img:'⌚',cat:'electronics',src:'AliExpress',badge:'HOT'},
-  {id:10,name:'Throw Pillow Set',price:950,orig:1300,img:'🛋',cat:'home',src:'Jumia',badge:''},
-  {id:11,name:'Perfume Ocean Men',price:2200,orig:3000,img:'🧴',cat:'beauty',src:'AliExpress',badge:'SALE'},
-  {id:12,name:'Yoga Mat Non-Slip',price:1100,orig:1500,img:'🧘',cat:'sports',src:'Kilimall',badge:'NEW'},
-];
-
+let PRODUCTS = [];
 let cart = [];
 let activeFilter = 'all';
 
 function fmt(n) { return 'KES ' + n.toLocaleString(); }
 
+// Load real products from Supabase
+async function loadProducts(category) {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">⏳</div><div style="margin-top:8px;font-weight:600">Loading products...</div></div>';
+
+  if (!supabaseClient) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="margin-top:8px;font-weight:600">No products yet</div><div style="font-size:13px;margin-top:6px">Be the first to list a product!</div></div>';
+    return;
+  }
+
+  let query = supabaseClient.from('products').select('*').eq('status','active').order('created_at', { ascending: false });
+  if (category && category !== 'all') query = query.eq('category', category);
+
+  const { data, error } = await query;
+
+  if (error || !data || data.length === 0) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="margin-top:8px;font-weight:600">No products yet</div><div style="font-size:13px;margin-top:6px">Be the first to list a product!</div></div>';
+    return;
+  }
+
+  PRODUCTS = data;
+  renderProducts(data);
+}
+
 function renderProducts(list) {
+  if (!list || list.length === 0) {
+    document.getElementById('productsGrid').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="margin-top:8px;font-weight:600">No products found</div></div>';
+    return;PRODUCTS = data;
+  renderProducts(data);
+}
+
+function renderProducts(list) {
+  if (!list || list.length === 0) {
+    document.getElementById('productsGrid').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="margin-top:8px;font-weight:600">No products found</div></div>';
+    return;
+  }
   document.getElementById('productsGrid').innerHTML = list.map(c => `
-    <div class="pcard" onclick="viewProduct(${c.id})">
+    <div class="pcard" onclick="viewProduct('${c.id}')">
       <div class="pc-img">
-        ${c.badge ? `<span class="pc-badge ${c.badge==='HOT'?'b-hot':c.badge==='NEW'?'b-new':'b-sale'}">${c.badge}</span>` : ''}
-        ${c.img}
-        <span class="pc-src">${c.src}</span>
-        <button class="pc-wish" onclick="event.stopPropagation();wishlist(${c.id})">🤍</button>
+        ${c.image_emoji || '📦'}
+        <span class="pc-src">${c.source || 'BulkFlow'}</span>
+        <button class="pc-wish" onclick="event.stopPropagation();wishlist('${c.id}')">🤍</button>
       </div>
       <div class="pc-body">
         <div class="pc-name">${c.name}</div>
-        <div class="pc-price">${fmt(c.price)}<span class="pc-orig">${fmt(c.orig)}</span></div>
-        <button class="pc-add" onclick="event.stopPropagation();addToCart(${c.id})">+ Add to Cart</button>
+        <div class="pc-price">${fmt(c.price)}${c.original_price ? '<span class="pc-orig">'+fmt(c.original_price)+'</span>' : ''}</div>
+        <button class="pc-add" onclick="event.stopPropagation();addToCart('${c.id}')">+ Add to Cart</button>
       </div>
     </div>`).join('');
 }
@@ -1337,12 +1343,11 @@ function filterPill(el, cat) {
   document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('on'));
   el.classList.add('on');
   activeFilter = cat;
-  const list = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
-  renderProducts(list);
+  loadProducts(cat);
 }
 
 function sortProducts(val) {
-  let list = activeFilter === 'all' ? [...PRODUCTS] : PRODUCTS.filter(p => p.cat === activeFilter);
+  let list = [...PRODUCTS];
   if (val === 'price-low') list.sort((a,b) => a.price - b.price);
   else if (val === 'price-high') list.sort((a,b) => b.price - a.price);
   renderProducts(list);
@@ -1350,8 +1355,11 @@ function sortProducts(val) {
 
 function viewProduct(id) {
   const p = PRODUCTS.find(x => x.id === id);
-  if (p) { addToCart(id); toast('🛍 Added: ' + p.name); }
+  if (!p) return;
+  // Always add to cart — buyer pays via M-Pesa on BulkFlow
+  addToCart(id);
 }
+
 function wishlist(id) { toast('❤️ Saved to wishlist!'); }
 
 function addToCart(id) {
@@ -1359,9 +1367,56 @@ function addToCart(id) {
   if (!p) return;
   const existing = cart.find(x => x.id === id);
   if (existing) existing.qty++;
-  else cart.push({ ...p, qty: 1 });
+  else cart.push({ ...p, qty: 1, img: p.image_emoji || '📦', src: p.source, orig: p.original_price });
   updateCart();
   toast('✅ ' + p.name + ' added to cart');
+}
+
+// Real product listing from seller
+async function addListing() {
+  const name     = document.querySelector('#view-seller .listing-form input[placeholder="e.g. Samsung Galaxy A15"]')?.value.trim();
+  const srcUrl   = document.querySelector('#view-seller .listing-form input[type="url"]')?.value.trim();
+  const srcPrice = document.querySelector('#view-seller .listing-form input[placeholder="2500"]')?.value;
+  const sellPrice= document.querySelector('#view-seller .listing-form input[placeholder="3200"]')?.value;
+  const category = document.querySelector('#view-seller .listing-form select')?.value.toLowerCase();
+  const desc     = document.querySelector('#view-seller .listing-form textarea')?.value.trim();
+  const source   = document.querySelector('#view-seller .src-opt.on .sop-nm')?.textContent || 'Jumia';
+
+  if (!name || !sellPrice) { toast('❌ Please fill in product name and price'); return; }
+  if (!currentUser) { toast('❌ Please sign in to list products'); openModal('authModal'); return; }
+
+  const emojiMap = { electronics:'📱', fashion:'👗', home:'🏠', beauty:'💄', sports:'⚽', general:'📦' };
+  const emoji = emojiMap[category] || '📦';
+
+  if (!supabaseClient) { toast('✅ Product listed! (Demo mode)'); return; }
+
+  const { error } = await supabaseClient.from('products').insert({
+    seller_id: currentUser.id,
+    name: name,
+    description: desc,
+    price: parseInt(sellPrice),
+    original_price: parseInt(srcPrice) || null,
+    affiliate_link: srcUrl || null,
+    image_emoji: emoji,
+    category: category || 'general',
+    source: source,
+    status: 'active'
+  });
+
+  if (error) {
+    toast('❌ Error: ' + error.message);
+  } else {
+    toast('✅ Product listed! It is now live on BulkFlow.');
+    // Refresh products
+    loadProducts('all');
+  }
+  } if (error) {
+    toast('❌ Error: ' + error.message);
+  } else {
+    toast('✅ Product listed! It is now live on BulkFlow.');
+    // Refresh products
+    loadProducts('all');
+  }
 }
 
 function updateCart() {
@@ -1386,8 +1441,9 @@ function updateCart() {
           </div>
         </div>
       </div>`).join('');
-  }
-  function qtyChg(id, d) {
+}
+
+function qtyChg(id, d) {
   const c = cart.find(x => x.id === id);
   if (!c) return;
   c.qty += d;
@@ -1442,7 +1498,6 @@ async function loadAdminOrders() {
     table.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="font-weight:700;margin-top:8px">No orders yet</div></div>';
     return;
   }
-
   const statusColor = { pending:'pill-a', forwarded:'pill-g', delivered:'pill-b' };
   table.innerHTML = `
     <div class="ot-head"><span>Order ID</span><span>Product</span><span>Amount</span><span>Platform</span><span>Status</span><span>Action</span></div>
@@ -1618,7 +1673,6 @@ function fwdOrder(btn, platform) {
     toast('⚡ Order forwarded to ' + platform + '!');
   }, 1500);
 }
-function addListing() { toast('✅ Product listed! It\'s now live on BulkFlow.'); }
 function toggleUserMenu() { document.getElementById('userDropdown').classList.toggle('hidden'); }
 
 // ════════════════════════════════════════════════
@@ -1661,7 +1715,7 @@ document.addEventListener('click', e => {
 //  INIT
 // ════════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", function() {
-  renderProducts(PRODUCTS);
+  loadProducts("all");
   initSupabase();
   document.getElementById("cartBtnNav")?.addEventListener("click", toggleCart);
   document.getElementById("overlay")?.addEventListener("click", toggleCart);
