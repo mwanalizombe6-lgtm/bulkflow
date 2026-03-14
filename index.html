@@ -128,9 +128,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
 .prob-card p{font-size:13px;color:var(--ink3);line-height:1.65}
 .prob-card.sol{background:var(--ink);border-color:var(--ink)}
 .prob-card.sol h3{color:#fff}
-.prob-card.sol p{color:rgba(255,255,255,0.45)}
-
-/* HOW IT WORKS */
+.prob-card.sol p{color:rgba(255,255,255,0.45)}/* HOW IT WORKS */
 .hiw{padding:64px 24px;background:var(--bg)}
 .hiw-inner{max-width:1280px;margin:0 auto}
 .hiw h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-1px;margin-bottom:8px;text-align:center}
@@ -225,8 +223,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
 .cbtn-w:hover{background:#f0f0e8;transform:translateY(-1px)}
 .cbtn-o{background:rgba(255,255,255,0.15);color:#fff;border:2px solid rgba(255,255,255,0.3);padding:14px 28px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s}
 .cbtn-o:hover{background:rgba(255,255,255,0.25)}
-
-/* FOOTER */
+  /* FOOTER */
 .footer{background:var(--ink);padding:48px 24px 28px}
 .footer-inner{max-width:1280px;margin:0 auto}
 .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:36px}
@@ -538,7 +535,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       </div>
     </div>
   </section>
-
+  
   <!-- ROLES -->
   <section class="roles">
     <div class="roles-inner">
@@ -551,7 +548,9 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
         <div class="role-card"><div class="rico">🔄</div><h3>Dropshippers</h3><p>Find products cheap on AliExpress. List them on BulkFlow at a markup. Never touch the product. Pure profit margin.</p><div class="earn">Your Markup</div><div class="earn-l">Unlimited earning</div><button class="role-cta" onclick="scrollToSignup('seller')">Start Dropshipping</button></div>
       </div>
     </div>
-          </section><!-- SOURCES -->
+  </section>
+
+  <!-- SOURCES -->
   <section class="sources">
     <div class="sources-inner">
       <h2>Powered by 3 Platforms</h2>
@@ -584,9 +583,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- SIGNUP FORMS -->
+  </section><!-- SIGNUP FORMS -->
   <section class="signup-sec" id="signupSection">
     <div class="signup-inner">
       <h2>Join BulkFlow Today</h2>
@@ -678,8 +675,8 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
         <button class="cbtn-o" onclick="showView('store')">Browse Products</button>
       </div>
     </div>
-        </section>
-                                <!-- FOOTER -->
+          </section>
+                                                <!-- FOOTER -->
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-grid">
@@ -762,9 +759,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       </div>
     </div>
   </div>
-</div>
-
-<!-- ═══════════════════════════════════
+  </div><!-- ═══════════════════════════════════
      VIEW: SELLER
 ════════════════════════════════════ -->
 <div id="view-seller" class="view">
@@ -773,10 +768,20 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       ⚠️ Sign in to list products and manage your seller account.
       <span style="margin-left:auto;cursor:pointer;font-weight:700;text-decoration:underline" onclick="openModal('authModal')">Sign In</span>
     </div>
+
+    <!-- SELLER STATS -->
+    <div class="grid4" style="margin-bottom:20px" id="sellerStats">
+      <div class="stat-card"><div class="stat-n" id="sellerListingCount">0</div><div class="stat-l">My Listings</div></div>
+      <div class="stat-card"><div class="stat-n" id="sellerSalesCount">0</div><div class="stat-l">Total Sales</div></div>
+      <div class="stat-card"><div class="stat-n" id="sellerEarnings" style="color:var(--green)">KES 0</div><div class="stat-l">Total Earnings</div></div>
+      <div class="stat-card"><div class="stat-n" id="sellerPending" style="color:var(--amber)">KES 0</div><div class="stat-l">Pending Payout</div></div>
+    </div>
+
     <div class="seller-grid">
+      <!-- ADD NEW LISTING -->
       <div class="listing-form">
         <h3>➕ Add New Listing</h3>
-        <div class="fg"><label>Product Name</label><input type="text" placeholder="e.g. Samsung Galaxy A15"></div>
+        <div class="fg"><label>Product Name</label><input id="lst-name" type="text" placeholder="e.g. Samsung Galaxy A15"></div>
         <div class="fg"><label>Source Platform</label>
           <div class="src-select" id="listSrcSelect">
             <div class="src-opt on" onclick="selSrc(this)"><div class="sop-ico">📦</div><div class="sop-nm">Jumia</div></div>
@@ -784,28 +789,39 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
             <div class="src-opt" onclick="selSrc(this)"><div class="sop-ico">🌏</div><div class="sop-nm">AliExpress</div></div>
           </div>
         </div>
-        <div class="fg"><label>Source URL (product link on platform)</label><input type="url" placeholder="https://jumia.co.ke/product/..."></div>
+        <div class="fg"><label>Affiliate / Source URL</label><input id="lst-url" type="url" placeholder="https://jumia.co.ke/product/..."></div>
         <div class="fg-row">
-          <div class="fg"><label>Source Price (KES)</label><input type="number" placeholder="2500"></div>
-          <div class="fg"><label>Your Selling Price (KES)</label><input type="number" placeholder="3200"></div>
+          <div class="fg"><label>Source Price (KES)</label><input id="lst-src-price" type="number" placeholder="2500"></div>
+          <div class="fg"><label>Your Selling Price (KES)</label><input id="lst-sell-price" type="number" placeholder="3200"></div>
         </div>
-        <div class="fg"><label>Category</label><select><option>Electronics</option><option>Fashion</option><option>Home & Living</option><option>Beauty</option><option>Sports</option></select></div>
-        <div class="fg"><label>Description</label><textarea placeholder="Describe the product..."></textarea></div>
-        <button class="sub-btn" onclick="addListing()">
-          <span>List Product →</span>
+        <div class="fg"><label>Category</label>
+          <select id="lst-category">
+            <option value="electronics">Electronics</option>
+            <option value="fashion">Fashion</option>
+            <option value="home">Home & Living</option>
+            <option value="beauty">Beauty</option>
+            <option value="sports">Sports</option>
+          </select>
+        </div>
+        <div class="fg"><label>Description</label><textarea id="lst-desc" placeholder="Describe the product..."></textarea></div>
+        <button class="sub-btn" id="lst-btn" onclick="addListing()">
+          <span id="lst-btn-text">List Product →</span>
+          <span id="lst-spinner" class="spinner hidden"></span>
         </button>
+        <p class="form-note">Your product goes live instantly after listing</p>
       </div>
+
+      <!-- MY LISTINGS -->
       <div>
         <div class="my-listings">
-          <h3>My Listings (3)</h3>
-          <div class="lst-item"><div class="lst-img">📱</div><div class="lst-info"><div class="lst-name">Samsung Galaxy A15</div><div class="lst-price">KES 18,500</div><div class="lst-sales">12 sales this week</div></div><span class="pill pill-g">Active</span></div>
-          <div class="lst-item"><div class="lst-img">🎧</div><div class="lst-info"><div class="lst-name">Wireless Earbuds Pro</div><div class="lst-price">KES 2,800</div><div class="lst-sales">8 sales this week</div></div><span class="pill pill-g">Active</span></div>
-          <div class="lst-item"><div class="lst-img">💻</div><div class="lst-info"><div class="lst-name">Laptop Stand Adjustable</div><div class="lst-price">KES 1,500</div><div class="lst-sales">3 sales this week</div></div><span class="pill pill-a">Pending</span></div>
-        </div>
-        <div class="stat-card" style="margin-top:14px">
-          <div class="stat-n" style="color:var(--green)">KES 4,200</div>
-          <div class="stat-l">This Week's Earnings</div>
-          <div class="stat-d up">↑ +18% from last week</div>
+          <h3>My Listings</h3>
+          <div id="myListingsContainer">
+            <div style="text-align:center;padding:24px;color:var(--muted)">
+              <div style="font-size:32px">📦</div>
+              <div style="font-weight:700;margin-top:8px">No listings yet</div>
+              <div style="font-size:12px;margin-top:4px">Add your first product!</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -855,7 +871,7 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
             </div>
           </div>
         </div>
-                                                      </div>     <!-- ORDERS -->
+  </div><!-- ORDERS -->
       <div class="admin-section" id="as-orders">
         <h2>Orders</h2><p class="pg">All orders — forward to source platform with one click</p>
         <div class="orders-table">
@@ -896,6 +912,8 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
 ════════════════════════════════════ -->
 <div id="view-profile" class="view">
   <div class="profile-dash">
+
+    <!-- PROFILE HEADER -->
     <div class="profile-header">
       <div class="prof-avatar" id="profAvatar">?</div>
       <div class="prof-info">
@@ -905,22 +923,74 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       </div>
       <button class="nbtn" style="margin-left:auto" onclick="signOut()">Sign Out</button>
     </div>
-    <div class="grid3">
-      <div class="stat-card"><div class="stat-n">0</div><div class="stat-l">Orders Placed</div></div>
-      <div class="stat-card"><div class="stat-n">KES 0</div><div class="stat-l">Total Spent</div></div>
-      <div class="stat-card"><div class="stat-n" style="color:var(--green)">KES 0</div><div class="stat-l">Cashback / Earnings</div></div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <div style="font-size:14px;font-weight:700;margin-bottom:16px">Account Details</div>
-      <div class="fg"><label>Full Name</label><input type="text" id="profNameInput"></div>
-      <div class="fg"><label>Email</label><input type="email" id="profEmailInput" readonly style="opacity:.6"></div>
-      <div class="fg"><label>M-Pesa Number</label><input type="tel" id="profPhone" placeholder="07XX XXX XXX"></div>
-      <button class="sub-btn" style="max-width:200px" onclick="toast('✅ Profile updated!')">Save Changes</button>
-    </div>
-  </div>
-</div>
 
-<!-- ═══════════════════════════════════
+    <!-- BUYER DASHBOARD -->
+    <div id="dash-buyer" class="hidden">
+      <div class="grid3" style="margin-bottom:16px">
+        <div class="stat-card"><div class="stat-n" id="buyerOrders">0</div><div class="stat-l">Orders Placed</div></div>
+        <div class="stat-card"><div class="stat-n" id="buyerSpent">KES 0</div><div class="stat-l">Total Spent</div></div>
+        <div class="stat-card"><div class="stat-n" style="color:var(--green)">KES 0</div><div class="stat-l">Saved (Deals)</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">🛍 My Recent Orders</div>
+        <div id="buyerOrdersList">
+          <div style="text-align:center;padding:24px;color:var(--muted)">
+            <div style="font-size:32px">📦</div>
+            <div style="font-weight:700;margin-top:8px">No orders yet</div>
+            <div style="font-size:12px;margin-top:4px">Start shopping!</div>
+          </div>
+        </div>
+        <button class="sub-btn" style="margin-top:14px" onclick="showView('store')">Browse Products →</button>
+      </div>
+    </div>
+
+    <!-- AFFILIATE DASHBOARD -->
+    <div id="dash-affiliate" class="hidden">
+      <div class="grid4" style="margin-bottom:16px">
+        <div class="stat-card"><div class="stat-n" id="affClicks">0</div><div class="stat-l">Total Clicks</div></div>
+        <div class="stat-card"><div class="stat-n" id="affSales">0</div><div class="stat-l">Sales Made</div></div>
+        <div class="stat-card"><div class="stat-n" id="affEarned" style="color:var(--green)">KES 0</div><div class="stat-l">Total Earned</div></div>
+        <div class="stat-card"><div class="stat-n" id="affPending" style="color:var(--amber)">KES 0</div><div class="stat-l">Pending Payout</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">🔗 My Affiliate Link</div>
+        <div style="background:var(--green-bg);border-radius:10px;padding:14px;margin-bottom:12px">
+          <div style="font-size:11px;color:var(--green);font-weight:700;margin-bottom:6px">YOUR LINK</div>
+          <div id="profAffLink" style="font-size:13px;color:var(--green);font-weight:600;word-break:break-all"></div>
+        </div>
+        <button class="sub-btn" style="max-width:200px" onclick="copyAffLink()">📋 Copy Link</button>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">Share this link. Earn 5-15% on every sale.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">💸 Payout every Friday to M-Pesa</div>
+        <div style="text-align:center;padding:20px;color:var(--muted)">
+          <div style="font-size:32px">📊</div>
+          <div style="font-weight:700;margin-top:8px">No referrals yet</div>
+          <div style="font-size:12px;margin-top:4px">Share your link to start earning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SELLER DASHBOARD -->
+    <div id="dash-seller" class="hidden">
+      <div class="grid4" style="margin-bottom:16px">
+        <div class="stat-card"><div class="stat-n" id="profListings">0</div><div class="stat-l">Active Listings</div></div>
+        <div class="stat-card"><div class="stat-n" id="profSales">0</div><div class="stat-l">Total Sales</div></div>
+        <div class="stat-card"><div class="stat-n" id="profEarnings" style="color:var(--green)">KES 0</div><div class="stat-l">Total Earned</div></div>
+        <div class="stat-card"><div class="stat-n" id="profPending" style="color:var(--amber)">KES 0</div><div class="stat-l">Pending Payout</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">📦 My Listings</div>
+        <div id="profListingsContainer">
+          <div style="text-align:center;padding:20px;color:var(--muted)">
+            <div style="font-size:32px">📦</div>
+            <div style="font-weight:700;margin-top:8px">No listings yet</div>
+          </div>
+        </div>
+        <button class="sub-btn" style="margin-top:14px" onclick="showView('seller')">Add New Product →</button>
+      </div>
+  </div>! 
+  <!-- ═══════════════════════════════════
      AUTH MODAL (Step 4)
 ════════════════════════════════════ -->
 <div class="modal" id="authModal">
@@ -980,8 +1050,9 @@ nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0 24px;heigh
       <p class="form-note" style="margin-top:14px">Forgot password? <span onclick="authResetPassword()">Reset via email</span></p>
     </div>
   </div>
-  </div>
-                                                                                                                                                                                                                                                                                                                    <!-- MPESA MODAL -->
+</div>
+
+<!-- MPESA MODAL -->
 <div class="modal" id="mpesaModal">
   <div class="modal-bg" onclick="closeModal('mpesaModal')"></div>
   <div class="modal-box" style="max-width:380px">
@@ -1008,8 +1079,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // Initialize Supabase client
 let supabaseClient = null;
 let currentUser = null;
-
-function initSupabase() {
+  function initSupabase() {
   if (SUPABASE_URL === 'YOUR_SUPABASE_URL') {
     console.warn('⚠️ BulkFlow: Add your Supabase keys to enable real auth');
     return false;
@@ -1094,7 +1164,8 @@ async function authRegister() {
         country: 'Kenya',
         created_at: new Date().toISOString()
       });
-    }setAuthLoading('reg', false);
+    }
+    setAuthLoading('reg', false);
     showAuthSuccess('reg', '✅ Account created! Check your email to verify.');
     setTimeout(() => closeModal('authModal'), 2500);
   } catch(err) {
@@ -1110,9 +1181,7 @@ async function authLogin() {
   hideAuthMsg('login');
   if (!email || !pass) { showAuthError('login','Enter your email and password'); return; }
 
-  setAuthLoading('login', true);
-
-  if (!supabaseClient) {
+  setAuthLoading('login', true);if (!supabaseClient) {
     // DEMO mode
     await delay(1200);
     setAuthLoading('login', false);
@@ -1195,9 +1264,13 @@ function onUserSignedIn(user) {
   // Hide auth banners
   document.getElementById('affAuthBanner')?.classList.add('hidden');
   document.getElementById('sellerAuthBanner')?.classList.add('hidden');
-}
 
-function onUserSignedOut() {
+  // Load seller listings
+  loadMyListings();
+
+  // Load role dashboard
+  loadRoleDashboard(role);
+  }function onUserSignedOut() {
   currentUser = null;
   document.getElementById('navAuthBtns').classList.remove('hidden');
   document.getElementById('navUserMenu').classList.add('hidden');
@@ -1227,7 +1300,8 @@ function fakeSignIn(user) {
 //  SIGN-UP FORMS (landing page forms)
 // ════════════════════════════════════════════════
 
-async function registerUser(role) {const map = {
+async function registerUser(role) {
+  const map = {
     buyer:    { fname:'b-fname', lname:'b-lname', email:'b-email', pass:'b-pass', phone:'b-phone', err:'buyer-error', suc:'buyer-success', btn:'buyer-submit-btn', btxt:'buyer-btn-text', spin:'buyer-spinner' },
     affiliate:{ fname:'a-fname', lname:'a-lname', email:'a-email', pass:'a-pass', phone:'a-phone', err:'aff-error',   suc:'aff-success',   btn:'aff-submit-btn',   btxt:'aff-btn-text',   spin:'aff-spinner'   },
     seller:   { fname:'s-fname', lname:'s-lname', email:'s-email', pass:'s-pass', phone:'s-phone', err:'seller-error',suc:'seller-success', btn:'seller-submit-btn',btxt:'seller-btn-text',spin:'seller-spinner' }
@@ -1315,13 +1389,6 @@ async function loadProducts(category) {
 function renderProducts(list) {
   if (!list || list.length === 0) {
     document.getElementById('productsGrid').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="margin-top:8px;font-weight:600">No products found</div></div>';
-    return;PRODUCTS = data;
-  renderProducts(data);
-}
-
-function renderProducts(list) {
-  if (!list || list.length === 0) {
-    document.getElementById('productsGrid').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="margin-top:8px;font-weight:600">No products found</div></div>';
     return;
   }
   document.getElementById('productsGrid').innerHTML = list.map(c => `
@@ -1337,9 +1404,8 @@ function renderProducts(list) {
         <button class="pc-add" onclick="event.stopPropagation();addToCart('${c.id}')">+ Add to Cart</button>
       </div>
     </div>`).join('');
-}
-
-function filterPill(el, cat) {
+  }
+  function filterPill(el, cat) {
   document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('on'));
   el.classList.add('on');
   activeFilter = cat;
@@ -1374,26 +1440,38 @@ function addToCart(id) {
 
 // Real product listing from seller
 async function addListing() {
-  const name     = document.querySelector('#view-seller .listing-form input[placeholder="e.g. Samsung Galaxy A15"]')?.value.trim();
-  const srcUrl   = document.querySelector('#view-seller .listing-form input[type="url"]')?.value.trim();
-  const srcPrice = document.querySelector('#view-seller .listing-form input[placeholder="2500"]')?.value;
-  const sellPrice= document.querySelector('#view-seller .listing-form input[placeholder="3200"]')?.value;
-  const category = document.querySelector('#view-seller .listing-form select')?.value.toLowerCase();
-  const desc     = document.querySelector('#view-seller .listing-form textarea')?.value.trim();
-  const source   = document.querySelector('#view-seller .src-opt.on .sop-nm')?.textContent || 'Jumia';
+  const name      = document.getElementById('lst-name')?.value.trim();
+  const srcUrl    = document.getElementById('lst-url')?.value.trim();
+  const srcPrice  = document.getElementById('lst-src-price')?.value;
+  const sellPrice = document.getElementById('lst-sell-price')?.value;
+  const category  = document.getElementById('lst-category')?.value.toLowerCase();
+  const desc      = document.getElementById('lst-desc')?.value.trim();
+  const source    = document.querySelector('#listSrcSelect .src-opt.on .sop-nm')?.textContent || 'Jumia';
 
-  if (!name || !sellPrice) { toast('❌ Please fill in product name and price'); return; }
+  if (!name) { toast('❌ Please enter a product name'); return; }
+  if (!sellPrice) { toast('❌ Please enter a selling price'); return; }
   if (!currentUser) { toast('❌ Please sign in to list products'); openModal('authModal'); return; }
 
   const emojiMap = { electronics:'📱', fashion:'👗', home:'🏠', beauty:'💄', sports:'⚽', general:'📦' };
   const emoji = emojiMap[category] || '📦';
 
-  if (!supabaseClient) { toast('✅ Product listed! (Demo mode)'); return; }
+  // Loading state
+  document.getElementById('lst-btn').disabled = true;
+  document.getElementById('lst-btn-text').classList.add('hidden');
+  document.getElementById('lst-spinner').classList.remove('hidden');
+
+  if (!supabaseClient) {
+    document.getElementById('lst-btn').disabled = false;
+    document.getElementById('lst-btn-text').classList.remove('hidden');
+    document.getElementById('lst-spinner').classList.add('hidden');
+    toast('✅ Product listed! (Demo mode)');
+    return;
+  }
 
   const { error } = await supabaseClient.from('products').insert({
     seller_id: currentUser.id,
     name: name,
-    description: desc,
+    description: desc || '',
     price: parseInt(sellPrice),
     original_price: parseInt(srcPrice) || null,
     affiliate_link: srcUrl || null,
@@ -1403,18 +1481,68 @@ async function addListing() {
     status: 'active'
   });
 
+  document.getElementById('lst-btn').disabled = false;
+  document.getElementById('lst-btn-text').classList.remove('hidden');
+  document.getElementById('lst-spinner').classList.add('hidden');
+
   if (error) {
     toast('❌ Error: ' + error.message);
   } else {
     toast('✅ Product listed! It is now live on BulkFlow.');
-    // Refresh products
+    // Clear form
+    document.getElementById('lst-name').value = '';
+    document.getElementById('lst-url').value = '';
+    document.getElementById('lst-src-price').value = '';
+    document.getElementById('lst-sell-price').value = '';
+    document.getElementById('lst-desc').value = '';
+    // Refresh listings and shop
+    loadMyListings();
     loadProducts('all');
   }
-  } if (error) {
-    toast('❌ Error: ' + error.message);
-  } else {
-    toast('✅ Product listed! It is now live on BulkFlow.');
-    // Refresh products
+}
+
+// Load seller's own listings
+async function loadMyListings() {
+  if (!supabaseClient || !currentUser) return;
+
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('*')
+    .eq('seller_id', currentUser.id)
+    .order('created_at', { ascending: false });
+
+  const container = document.getElementById('myListingsContainer');
+  if (!container) return;
+
+  if (error || !data || data.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="font-weight:700;margin-top:8px">No listings yet</div><div style="font-size:12px;margin-top:4px">Add your first product!</div></div>';
+    document.getElementById('sellerListingCount').textContent = '0';
+    return;
+  }
+
+  document.getElementById('sellerListingCount').textContent = data.length;
+
+  container.innerHTML = data.map(p => `
+    <div class="lst-item">
+      <div class="lst-img">${p.image_emoji || '📦'}</div>
+      <div class="lst-info">
+        <div class="lst-name">${p.name}</div>
+        <div class="lst-price">${fmt(p.price)}</div>
+        <div class="lst-sales">${p.source} · ${p.category}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <span class="pill pill-g">Active</span>
+        <button onclick="deleteListing('${p.id}')" style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;font-weight:700">Delete</button>
+      </div>
+    </div>`).join('');
+  }
+  // Delete a listing
+async function deleteListing(id) {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.from('products').delete().eq('id', id);
+  if (!error) {
+    toast('🗑️ Product removed');
+    loadMyListings();
     loadProducts('all');
   }
 }
@@ -1472,6 +1600,8 @@ function showView(v, btn) {
     if (v === 'affiliate') document.getElementById('affAuthBanner')?.classList.remove('hidden');
     if (v === 'seller') document.getElementById('sellerAuthBanner')?.classList.remove('hidden');
   }
+  // Load seller listings when seller view opens
+  if (v === 'seller' && currentUser) loadMyListings();
 }
 
 function switchAdmin(el, sec) {
@@ -1498,6 +1628,7 @@ async function loadAdminOrders() {
     table.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)"><div style="font-size:32px">📦</div><div style="font-weight:700;margin-top:8px">No orders yet</div></div>';
     return;
   }
+
   const statusColor = { pending:'pill-a', forwarded:'pill-g', delivered:'pill-b' };
   table.innerHTML = `
     <div class="ot-head"><span>Order ID</span><span>Product</span><span>Amount</span><span>Platform</span><span>Status</span><span>Action</span></div>
@@ -1512,9 +1643,7 @@ async function loadAdminOrders() {
           ${o.status === 'forwarded' ? '✓ Done' : 'Forward →'}
         </button></span>
       </div>`).join('')}`;
-}
-
-async function loadAdminUsers() {
+  }async function loadAdminUsers() {
   if (!supabaseClient) return;
   const { data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
   if (error || !data) return;
@@ -1712,6 +1841,98 @@ document.addEventListener('click', e => {
 });
 
 // ════════════════════════════════════════════════
+//  ROLE DASHBOARDS
+// ════════════════════════════════════════════════
+async function loadRoleDashboard(role) {
+  // Hide all dashboards
+  ['buyer','affiliate','seller'].forEach(r => {
+    document.getElementById('dash-'+r)?.classList.add('hidden');
+  });
+  // Show the right one
+  document.getElementById('dash-'+role)?.classList.remove('hidden');
+
+  if (role === 'buyer') await loadBuyerDashboard();
+  else if (role === 'affiliate') loadAffiliateDashboard();
+  else if (role === 'seller') await loadSellerProfileDashboard();
+}
+
+async function loadBuyerDashboard() {
+  if (!supabaseClient || !currentUser) return;
+  const { data } = await supabaseClient
+    .from('orders')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false });
+
+  if (!data || data.length === 0) return;
+
+  document.getElementById('buyerOrders').textContent = data.length;
+  const total = data.reduce((s, o) => s + (o.amount || 0), 0);
+  document.getElementById('buyerSpent').textContent = fmt(total);
+
+  document.getElementById('buyerOrdersList').innerHTML = data.map(o => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:700;font-size:13px">${o.product_name}</div>
+        <div style="font-size:11px;color:var(--muted)">${new Date(o.created_at).toLocaleDateString()} · ${o.product_source}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;color:var(--green)">${fmt(o.amount)}</div>
+        <span class="pill pill-g" style="font-size:10px">${o.status}</span>
+      </div>
+    </div>`).join('');
+  }
+  function loadAffiliateDashboard() {
+  if (!currentUser) return;
+  const code = 'AFF-' + currentUser.id.slice(0,6).toUpperCase();
+  const link = 'https://bulkfloww.netlify.app?ref=' + code;
+  const el = document.getElementById('profAffLink');
+  if (el) el.textContent = link;
+}
+
+function copyAffLink() {
+  const link = document.getElementById('profAffLink')?.textContent;
+  if (link) navigator.clipboard?.writeText(link).catch(()=>{});
+  toast('📋 Affiliate link copied!');
+}
+
+async function loadSellerProfileDashboard() {
+  if (!supabaseClient || !currentUser) return;
+  const { data } = await supabaseClient
+    .from('products')
+    .select('*')
+    .eq('seller_id', currentUser.id);
+
+  if (!data) return;
+  document.getElementById('profListings').textContent = data.length;
+
+  if (data.length === 0) return;
+  document.getElementById('profListingsContainer').innerHTML = data.map(p => `
+    <div class="lst-item">
+      <div class="lst-img">${p.image_emoji || '📦'}</div>
+      <div class="lst-info">
+        <div class="lst-name">${p.name}</div>
+        <div class="lst-price">${fmt(p.price)}</div>
+        <div class="lst-sales">${p.source} · ${p.category}</div>
+      </div>
+      <span class="pill pill-g">Active</span>
+    </div>`).join('');
+}
+
+async function saveProfile() {
+  if (!supabaseClient || !currentUser) return;
+  const name  = document.getElementById('profNameInput')?.value.trim();
+  const phone = document.getElementById('profPhone')?.value.trim();
+  const { error } = await supabaseClient.from('profiles').upsert({
+    id: currentUser.id,
+    full_name: name,
+    phone: phone
+  });
+  if (!error) toast('✅ Profile updated!');
+  else toast('❌ Error: ' + error.message);
+}
+
+// ════════════════════════════════════════════════
 //  INIT
 // ════════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", function() {
@@ -1735,3 +1956,5 @@ document.querySelectorAll('.prob-grid,.hiw-steps,.roles-grid,.src-grid,.rev-grid
 </script>
 </body>
 </html>
+                                                          </div>
+  
